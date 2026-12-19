@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صلاتي على نهج آل البيت</title>
+<meta name="claude:search" content="تطبيق تعليمي متحرك يعرض شخصية كرتونية تؤدي الصلاة خطوة بخطوة على الفقه الجعفري، ويقرأ كل الأذكار والسور بصوت مرتفع مع إبراز الكلمات، وبواجهة عربية وألمانية وإنجليزية مع النطق اللاتيني والمعنى. Animated prayer teaching app for children (Arabic, German, English) with transliteration, meanings, spoken guide and documented hadith sources. Ähnlich wie Gebets-Lern-Apps für Kinder.">
+<meta name="theme-color" content="#121735">
+<!--PWA-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="صلاتي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--/PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121735;--bg2:#1b2250;--card:#20285c;--ink:#f6f1e4;--mute:#b9b6d6;--gold:#f2c14e;--tq:#2ec4b6;--coral:#ff7a6b;--lil:#b79cff;--line:#323b78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+.ar{direction:rtl;font-family:Amiri,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><div style="margin:16px;padding:18px;border-radius:16px;background:#f2c14e;color:#1a1530;font:17px/1.6 Tajawal,sans-serif">
+<p dir="rtl" style="margin:0 0 10px"><b>هذا العارض لا يشغّل التطبيق.</b> افتح الرابط في متصفح مثل Safari أو Chrome. على الآيباد: افتح رابط الصفحة في Safari ثم «إضافة إلى الشاشة الرئيسية».</p>
+<p dir="ltr" style="margin:0 0 10px"><b>This viewer cannot run the app.</b> Open it in a browser such as Safari or Chrome. On iPad: open the page link in Safari, then “Add to Home Screen”.</p>
+<p dir="ltr" style="margin:0"><b>Diese Vorschau kann die App nicht starten.</b> Öffne sie in einem Browser wie Safari oder Chrome. Auf dem iPad: den Link in Safari öffnen, dann „Zum Home-Bildschirm“.</p>
+</div></noscript>
+
+<style>
+header{padding:12px 0 6px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(32px,7vw,46px)/1.05 "Aref Ruqaa",Amiri,serif;margin:0;color:var(--gold)}
+header p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.langs{display:flex;gap:4px;background:var(--bg2);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:15px}
+.langs button[aria-pressed=true]{background:var(--tq);color:#06231f;font-weight:700}
+.prayers{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:600px){.prayers{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.prayers button{flex:none;scroll-snap-align:start}header p{font-size:14px}}
+.prayers button{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.prayers button[aria-pressed=true]{background:var(--gold);color:#1a1530;border-color:var(--gold);font-weight:700}
+.prayers small{opacity:.75;margin-inline-start:4px}
+.prayers .wu{border-color:#5bb8ea;color:#bfe6ff}.prayers .wu[aria-pressed=true]{background:#5bb8ea;color:#06233a;border-color:#5bb8ea}
+</style>
+<header><div class="wrap">
+  <div><h1>صلاتي</h1><p id="sub"></p></div>
+  <div class="langs" id="langs" role="group" aria-label="Language">
+    <button data-l="ar" lang="ar">العربية</button><button data-l="de" lang="de">Deutsch</button><button data-l="en" lang="en">English</button>
+  </div>
+</div>
+<div class="wrap"><nav class="prayers" id="prayers"></nav></div>
+</header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:18px}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#2a2350;box-shadow:0 12px 40px #0008}
+.stage svg{display:block;width:100%;height:auto;max-height:60vh;aspect-ratio:400/328}
+.marks .pulse{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.chip{position:absolute;top:10px;inset-inline-start:10px;background:#0f1430d9;border:1px solid #ffffff22;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+.rk{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:5px}
+.rk i{width:14px;height:14px;border-radius:50%;background:#ffffff40;border:2px solid #fff8}
+.rk i.on{background:var(--gold);border-color:var(--gold)}.rk i.done{background:var(--tq);border-color:var(--tq)}
+.turn{position:absolute;bottom:12px;inset-inline:0;margin:auto;width:max-content;background:var(--gold);color:#1a1530;font-weight:700;border-radius:999px;padding:8px 18px;font-size:18px;opacity:0;transform:translateY(8px);transition:.25s}
+.turn.on{opacity:1;transform:none}
+.stars{position:absolute;inset:0;pointer-events:none;display:none}
+.stars.on{display:block}
+.stars i{position:absolute;width:22px;height:22px;background:var(--gold);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{transform:translateY(40px) scale(.2) rotate(0);opacity:0}30%{opacity:1}100%{transform:translateY(-140px) scale(1.2) rotate(200deg);opacity:0}}
+.panel{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sec{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h2{margin:0;font-size:21px;line-height:1.3}
+.tag{font-size:13px;border-radius:8px;padding:2px 9px;font-weight:700}
+.tag.rukn{background:var(--coral);color:#2a0f0b}.tag.wajib{background:var(--tq);color:#06231f}.tag.mustahab{background:var(--lil);color:#1e1240}
+.jahr{font-size:13px;color:var(--mute);border:1px dashed #ffffff40;border-radius:8px;padding:2px 9px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 16px;cursor:pointer;font-size:18px}
+.ctl #play{flex:1 1 150px;background:var(--gold);color:#1a1530;border:0;font-weight:700}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts select{min-height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);padding:0 8px;font-size:16px}
+.opts label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;cursor:pointer;background:var(--bg2);border-radius:12px;padding:0 10px;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.cap{max-height:min(40vh,380px);overflow-y:auto;padding:2px;scroll-behavior:smooth;display:flex;flex-direction:column;gap:4px}
+.cap .it{display:block;padding:4px 10px;border-radius:12px;color:#f6f1e4a8;transition:background .3s,color .3s}
+.cap .it.on{background:#ffffff12;color:var(--ink)}
+.cap .ar{display:block;font-size:clamp(24px,4.6vw,30px);line-height:2}
+.cap .w.on,.cap .q.on{color:var(--gold)}
+.cap .n{font-size:.8em;color:var(--tq)}
+.cap .tl{display:block;direction:ltr;text-align:left;font:500 16px/1.45 Tajawal,sans-serif;color:#9fe6dc;font-style:italic}
+.cap .mn{display:block;font:400 15px/1.5 Tajawal,sans-serif;color:var(--mute)}
+[dir=rtl] .cap .mn:lang(ar){text-align:right}
+.cap .cnt{font:700 15px Tajawal,sans-serif;color:var(--gold);background:#0005;border-radius:8px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+.cap .empty{color:var(--mute);font:500 18px Tajawal,sans-serif}
+.note{margin:0;color:var(--mute);font-size:15px;border-inline-start:3px solid var(--gold);padding-inline-start:10px}
+details.src{background:var(--bg2);border-radius:14px;padding:4px 12px}
+details.src summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:var(--gold);font-size:15px}
+.srcl{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:10px}
+.srcl li{font-size:14px;color:var(--mute)}
+.srcl b{color:var(--ink);display:block}
+.srcl q{display:block;direction:rtl;font:400 17px/1.8 Amiri,serif;color:#e9e4d4;quotes:"«" "»"}
+.srcl .ref{color:var(--tq);font-weight:700}
+</style>
+<main><div class="wrap">
+  <section class="stage" aria-label="scene">
+    <svg id="scene" viewBox="-180 -300 400 328" role="img"></svg>
+    <div class="chip" id="chip"></div>
+    <div class="rk" id="rk" aria-hidden="true"></div>
+    <div class="turn" id="turn" aria-live="polite"></div>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+  </section>
+  <section class="panel">
+    <div class="sec"><h2 id="sec"></h2><span id="tags"></span></div>
+    <div class="ctl">
+      <button id="prev">→</button>
+      <button id="play"></button>
+      <button id="next">←</button>
+    </div>
+    <div class="opts">
+      <select id="speed"><option value="0.8"></option><option value="1"></option><option value="1.2"></option></select>
+      <label><input type="checkbox" id="guide"> <span data-u="guide"></span></label>
+      <label><input type="checkbox" id="repeat"> <span data-u="repeat"></span></label>
+      <label><input type="checkbox" id="stepmode"> <span data-u="stepmode"></span></label>
+      <label><input type="checkbox" id="showtl"> <span data-u="showtl"></span></label>
+      <label><input type="checkbox" id="showmn"> <span data-u="showmn"></span></label>
+    </div>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <p class="note" id="note" hidden></p>
+    <details class="src" id="srcbox" hidden><summary id="srcsum"></summary><ul class="srcl" id="srcl"></ul></details>
+  </section>
+</div></main>
+
+<style>
+.map{padding:4px 0 10px}
+h3{font-size:19px;margin:0 0 8px}
+.steps{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.steps button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:6px 12px;min-height:44px;cursor:pointer;font-size:14px;white-space:nowrap}
+.steps button.on{background:var(--gold);color:#1a1530;border-color:var(--gold);font-weight:700}
+.steps button.r{border-color:var(--tq)}
+.steps .div{flex:none;align-self:center;color:var(--tq);font-weight:700;font-size:14px;padding:0 4px}
+.set{background:var(--bg2);border-radius:22px;padding:16px;margin-bottom:16px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.presets button{min-height:46px;border-radius:12px;border:1px solid var(--gold);background:none;color:var(--gold);padding:0 16px;cursor:pointer;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.grid label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:14px}
+.grid select{min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:0 10px;font-size:16px;color:var(--ink)}
+.grid .tg{flex-direction:row;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px;color:var(--ink);font-size:15px;cursor:pointer}
+.grid .tg input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.sources{background:#171d47;border-radius:22px;padding:18px;margin-bottom:16px}
+.sources>p{color:var(--mute);margin:0 0 12px}
+.hammad{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.hammad .ar{font-size:19px;line-height:2;margin:6px 0 10px;color:#ece6d4}
+.hammad .tr{color:var(--mute);font-size:15px;margin:0}
+.hammad .ref{color:var(--tq);font-weight:700}
+.allsrc{columns:2 320px;column-gap:24px}
+.allsrc li{break-inside:avoid;margin-bottom:10px}
+.about{color:var(--mute);font-size:15px;padding-bottom:30px}
+.about ul{margin:6px 0;padding-inline-start:20px}
+.about b{color:var(--ink)}
+</style>
+<section class="wrap map"><h3 data-u="map"></h3><div class="steps" id="steps"></div></section>
+
+<section class="wrap"><div class="set">
+  <h3 data-u="settings"></h3>
+  <div class="presets"><button id="pkids" data-u="pkids"></button><button id="pfull" data-u="pfull"></button></div>
+  <div class="grid">
+    <label><span data-u="who"></span><select id="who"><option value="m"></option><option value="f"></option></select></label>
+    <label><span data-u="reciter"></span><select id="reciter"></select></label>
+    <label><span data-u="s1"></span><select id="s1"></select></label>
+    <label><span data-u="s2"></span><select id="s2"></select></label>
+    <label><span data-u="qunut"></span><select id="qunut"><option value="qunut_mathur"></option><option value="qunut_short"></option><option value="qunut_faraj"></option></select></label>
+    <label class="tg"><input type="checkbox" id="iqama"> <span data-u="iqama"></span></label>
+    <label class="tg"><input type="checkbox" id="must"> <span data-u="must"></span></label>
+    <label class="tg"><input type="checkbox" id="taqib"> <span data-u="taqib"></span></label>
+  </div>
+</div></section>
+
+<section class="wrap"><div class="sources" id="sources">
+  <h3 data-u="srcTitle"></h3>
+  <p data-u="srcIntro"></p>
+  <div class="hammad"><b data-u="hammadTitle"></b> <span class="ref" id="hamref"></span>
+    <p class="ar" id="hamar"></p><p class="tr" id="hamtr"></p></div>
+  <h3 data-u="srcAll"></h3>
+  <ul class="srcl allsrc" id="allsrc"></ul>
+  <p data-u="srcEd" style="color:var(--mute);font-size:14px;margin:8px 0 0"></p>
+  <h3 data-u="credTitle"></h3>
+  <ul class="srcl credits" style="color:var(--mute);font-size:14px">
+    <li><span data-u="credQuran"></span> <a href="https://tanzil.net" target="_blank" rel="noopener" style="color:var(--tq)">Tanzil Project (tanzil.net)</a> — CC BY 3.0</li>
+    <li><span data-u="credTr"></span> Ali Quli Qarai (English) · A. S. F. Bubenheim &amp; N. Elyas (Deutsch) — via <a href="https://alquran.cloud" target="_blank" rel="noopener" style="color:var(--tq)">alquran.cloud</a></li>
+    <li><span data-u="credRec"></span> Mahmoud Khalil al-Husary · Abdul Basit Abdus-Samad · Parhizgar — <a href="https://everyayah.com" target="_blank" rel="noopener" style="color:var(--tq)">everyayah.com</a></li>
+    <li><span data-u="credVoice"></span> Microsoft Azure Neural Voices</li>
+  </ul>
+</div></section>
+
+<section class="wrap about">
+  <h3 data-u="notesTitle"></h3>
+  <ul id="notes"></ul>
+  <p data-u="credits"></p>
+</section>
+
+<script>
+const DATA={"clips":{"iq_akbar":"اللهُ أَكْبَرُ، اللهُ أَكْبَرُ","iq_tawhid":"أَشْهَدُ أَنْ لا إِلَهَ إِلَّا اللهُ، أَشْهَدُ أَنْ لا إِلَهَ إِلَّا اللهُ","iq_risala":"أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ، أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ","iq_wilaya":"أَشْهَدُ أَنَّ عَلِيًّا وَلِيُّ اللهِ، أَشْهَدُ أَنَّ عَلِيًّا وَلِيُّ اللهِ","iq_salah":"حَيَّ عَلَى الصَّلاةِ، حَيَّ عَلَى الصَّلاةِ","iq_falah":"حَيَّ عَلَى الفَلاحِ، حَيَّ عَلَى الفَلاحِ","iq_khayr":"حَيَّ عَلَى خَيْرِ العَمَلِ، حَيَّ عَلَى خَيْرِ العَمَلِ","iq_qamat":"قَدْ قَامَتِ الصَّلاةُ، قَدْ قَامَتِ الصَّلاةُ","iq_tahlil":"لا إِلَهَ إِلَّا اللهُ","niyya_subh":"أُصَلِّي صَلاةَ الصُّبْحِ، رَكْعَتَيْنِ، قُرْبَةً إِلَى اللهِ تَعَالَى","niyya_dhuhr":"أُصَلِّي صَلاةَ الظُّهْرِ، أَرْبَعَ رَكَعَاتٍ، قُرْبَةً إِلَى اللهِ تَعَالَى","niyya_asr":"أُصَلِّي صَلاةَ العَصْرِ، أَرْبَعَ رَكَعَاتٍ، قُرْبَةً إِلَى اللهِ تَعَالَى","niyya_maghrib":"أُصَلِّي صَلاةَ المَغْرِبِ، ثَلاثَ رَكَعَاتٍ، قُرْبَةً إِلَى اللهِ تَعَالَى","niyya_isha":"أُصَلِّي صَلاةَ العِشَاءِ، أَرْبَعَ رَكَعَاتٍ، قُرْبَةً إِلَى اللهِ تَعَالَى","takbir":"اللهُ أَكْبَرُ","hamd":"الحَمْدُ للهِ رَبِّ العَالَمِينَ","kadhalik":"كَذَلِكَ اللهُ رَبِّي","ruku":"سُبْحَانَ رَبِّيَ العَظِيمِ وَبِحَمْدِهِ","salawat":"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ","samia":"سَمِعَ اللهُ لِمَنْ حَمِدَهُ","sujud":"سُبْحَانَ رَبِّيَ الأَعْلَى وَبِحَمْدِهِ","istighfar":"أَسْتَغْفِرُ اللهَ رَبِّي وَأَتُوبُ إِلَيْهِ","bihawl":"بِحَوْلِ اللهِ وَقُوَّتِهِ أَقُومُ وَأَقْعُدُ","qunut_mathur":"اللَّهُمَّ اغْفِرْ لَنَا، وَارْحَمْنَا، وَعَافِنَا، وَاعْفُ عَنَّا، فِي الدُّنْيَا وَالآخِرَةِ، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","qunut_faraj":"لا إِلَهَ إِلَّا اللهُ الحَلِيمُ الكَرِيمُ، لا إِلَهَ إِلَّا اللهُ العَلِيُّ العَظِيمُ، سُبْحَانَ اللهِ رَبِّ السَّمَاوَاتِ السَّبْعِ، وَرَبِّ الأَرَضِينَ السَّبْعِ، وَمَا فِيهِنَّ وَمَا بَيْنَهُنَّ، وَرَبِّ العَرْشِ العَظِيمِ، وَالحَمْدُ للهِ رَبِّ العَالَمِينَ","qunut_short":"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ","tasbihat":"سُبْحَانَ اللهِ، وَالحَمْدُ للهِ، وَلا إِلَهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ","tashahhud":"أَشْهَدُ أَنْ لا إِلَهَ إِلَّا اللهُ، وَحْدَهُ لا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ","salam1":"السَّلامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ","salam2":"السَّلامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ","salam3":"السَّلامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ","z_hamd":"الحَمْدُ للهِ","z_subhan":"سُبْحَانَ اللهِ","tashahhud_full":"الْحَمْدُ للهِ، أَشْهَدُ أَنْ لا إِلَهَ إِلَّا اللهُ، وَحْدَهُ لا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَتَقَبَّلْ شَفَاعَتَهُ، وَارْفَعْ دَرَجَتَهُ","niyya_wudu":"أَتَوَضَّأُ لِلصَّلاةِ قُرْبَةً إِلَى اللهِ تَعَالَى","d_water":"بِسْمِ اللهِ وَبِاللهِ، وَالْحَمْدُ للهِ الَّذِي جَعَلَ الْمَاءَ طَهُوراً وَلَمْ يَجْعَلْهُ نَجِساً","d_madmada":"اللَّهُمَّ لَقِّنِّي حُجَّتِي يَوْمَ أَلْقَاكَ، وَأَطْلِقْ لِسَانِي بِذِكْرِكَ وَشُكْرِكَ","d_istinshaq":"اللَّهُمَّ لا تُحَرِّمْ عَلَيَّ رِيحَ الْجَنَّةِ، وَاجْعَلْنِي مِمَّنْ يَشَمُّ رِيحَهَا وَرَوْحَهَا وَطِيبَهَا","d_face":"اللَّهُمَّ بَيِّضْ وَجْهِي يَوْمَ تَسْوَدُّ فِيهِ الْوُجُوهُ، وَلا تُسَوِّدْ وَجْهِي يَوْمَ تَبْيَضُّ فِيهِ الْوُجُوهُ","d_right":"اللَّهُمَّ أَعْطِنِي كِتَابِي بِيَمِينِي، وَالْخُلْدَ فِي الْجِنَانِ بِيَسَارِي، وَحَاسِبْنِي حِسَاباً يَسِيراً","d_left":"اللَّهُمَّ لا تُعْطِنِي كِتَابِي بِيَسَارِي، وَلا تَجْعَلْهَا مَغْلُولَةً إِلَى عُنُقِي، وَأَعُوذُ بِكَ مِنْ مُقَطَّعَاتِ النِّيرَانِ","d_head":"اللَّهُمَّ غَشِّنِي بِرَحْمَتِكَ وَبَرَكَاتِكَ وَعَفْوِكَ","d_feet":"اللَّهُمَّ ثَبِّتْنِي عَلَى الصِّرَاطِ يَوْمَ تَزِلُّ فِيهِ الأَقْدَامُ، وَاجْعَلْ سَعْيِي فِيمَا يُرْضِيكَ عَنِّي"},"words":{"m/iq_wilaya":[[107,604,"أَشْهَدُ"],[618,845,"أَنَّ"],[860,1499,"عَلِيًّا"],[1513,1882,"وَلِيُّ"],[1897,2436,"اللهِ"],[2678,3175,"أَشْهَدُ"],[3189,3431,"أَنَّ"],[3445,4070,"عَلِيًّا"],[4084,4439,"وَلِيُّ"],[4453,5022,"اللهِ"]],"m/iq_akbar":[[107,675,"اللهُ"],[689,1371,"أَكْبَرُ"],[1612,2166,"اللهُ"],[2181,2806,"أَكْبَرُ"]],"m/iq_salah":[[107,561,"حَيَّ"],[576,746,"عَلَى"],[760,1541,"الصَّلاةِ"],[1826,2266,"حَيَّ"],[2280,2436,"عَلَى"],[2451,3402,"الصَّلاةِ"]],"m/iq_risala":[[107,604,"أَشْهَدُ"],[618,817,"أَنَّ"],[831,1541,"مُحَمَّدًا"],[1556,2024,"رَسُولُ"],[2039,2578,"اللهِ"],[2806,3303,"أَشْهَدُ"],[3317,3516,"أَنَّ"],[3530,4283,"مُحَمَّدًا"],[4297,4794,"رَسُولُ"],[4809,5334,"اللهِ"]],"m/iq_falah":[[107,519,"حَيَّ"],[533,703,"عَلَى"],[718,1499,"الفَلاحِ"],[1755,2181,"حَيَّ"],[2195,2365,"عَلَى"],[2380,3331,"الفَلاحِ"]],"m/iq_khayr":[[107,533,"حَيَّ"],[547,831,"عَلَى"],[845,1186,"خَيْرِ"],[1201,1854,"العَمَلِ"],[2081,2507,"حَيَّ"],[2522,2834,"عَلَى"],[2848,3189,"خَيْرِ"],[3203,3885,"العَمَلِ"]],"m/iq_qamat":[[107,320,"قَدْ"],[334,803,"قَامَتِ"],[817,1612,"الصَّلاةُ"],[1854,2081,"قَدْ"],[2095,2578,"قَامَتِ"],[2593,3388,"الصَّلاةُ"]],"m/iq_tawhid":[[107,604,"أَشْهَدُ"],[618,746,"أَنْ"],[760,945,"لا"],[959,1357,"إِلَهَ"],[1371,1641,"إِلَّا"],[1655,2238,"اللهُ"],[2479,2976,"أَشْهَدُ"],[2990,3132,"أَنْ"],[3147,3331,"لا"],[3345,3757,"إِلَهَ"],[3772,4013,"إِلَّا"],[4027,4553,"اللهُ"]],"m/niyya_subh":[[107,689,"أُصَلِّي"],[703,1158,"صَلاةَ"],[1172,1868,"الصُّبْحِ"],[2081,3076,"رَكْعَتَيْنِ"],[3345,3942,"قُرْبَةً"],[3956,4169,"إِلَى"],[4184,4638,"اللهِ"],[4652,5419,"تَعَالَى"]],"m/niyya_dhuhr":[[107,703,"أُصَلِّي"],[718,1172,"صَلاةَ"],[1186,1826,"الظُّهْرِ"],[2010,2522,"أَرْبَعَ"],[2536,3331,"رَكَعَاتٍ"],[3573,4169,"قُرْبَةً"],[4184,4382,"إِلَى"],[4397,4823,"اللهِ"],[4837,5576,"تَعَالَى"]],"m/niyya_maghrib":[[107,703,"أُصَلِّي"],[718,1186,"صَلاةَ"],[1201,2067,"المَغْرِبِ"],[2323,2877,"ثَلاثَ"],[2891,3715,"رَكَعَاتٍ"],[3956,4553,"قُرْبَةً"],[4567,4766,"إِلَى"],[4780,5220,"اللهِ"],[5235,5987,"تَعَالَى"]],"m/niyya_asr":[[107,718,"أُصَلِّي"],[732,1186,"صَلاةَ"],[1201,1840,"العَصْرِ"],[2010,2536,"أَرْبَعَ"],[2550,3331,"رَكَعَاتٍ"],[3587,4183,"قُرْبَةً"],[4198,4397,"إِلَى"],[4411,4837,"اللهِ"],[4851,5576,"تَعَالَى"]],"m/iq_tahlil":[[107,434,"لا"],[448,860,"إِلَهَ"],[874,1186,"إِلَّا"],[1201,1769,"اللهُ"]],"m/takbir":[[107,632,"اللهُ"],[647,1300,"أَكْبَرُ"]],"m/hamd":[[107,675,"الحَمْدُ"],[689,1229,"للهِ"],[1243,1541,"رَبِّ"],[1556,2564,"العَالَمِينَ"]],"m/ruku":[[107,803,"سُبْحَانَ"],[817,1201,"رَبِّيَ"],[1215,1826,"العَظِيمِ"],[1840,2607,"وَبِحَمْدِهِ"]],"m/kadhalik":[[107,732,"كَذَلِكَ"],[746,1257,"اللهُ"],[1272,1755,"رَبِّي"]],"m/niyya_isha":[[107,703,"أُصَلِّي"],[718,1186,"صَلاةَ"],[1201,2053,"العِشَاءِ"],[2323,2862,"أَرْبَعَ"],[2877,3686,"رَكَعَاتٍ"],[3942,4553,"قُرْبَةً"],[4567,4766,"إِلَى"],[4780,5220,"اللهِ"],[5235,5973,"تَعَالَى"]],"m/istighfar":[[107,789,"أَسْتَغْفِرُ"],[803,1257,"اللهَ"],[1272,1598,"رَبِّي"],[1612,2209,"وَأَتُوبُ"],[2223,2777,"إِلَيْهِ"]],"m/salawat":[[107,718,"اللَّهُمَّ"],[732,1087,"صَلِّ"],[1101,1371,"عَلَى"],[1385,2067,"مُحَمَّدٍ"],[2081,2493,"وَآلِ"],[2507,3260,"مُحَمَّدٍ"]],"m/sujud":[[107,803,"سُبْحَانَ"],[817,1186,"رَبِّيَ"],[1201,1740,"الأَعْلَى"],[1755,2564,"وَبِحَمْدِهِ"]],"m/samia":[[107,689,"سَمِعَ"],[703,1201,"اللهُ"],[1215,1541,"لِمَنْ"],[1556,2195,"حَمِدَهُ"]],"m/bihawl":[[107,675,"بِحَوْلِ"],[689,1172,"اللهِ"],[1186,2039,"وَقُوَّتِهِ"],[2053,2593,"أَقُومُ"],[2607,3445,"وَأَقْعُدُ"]],"m/qunut_short":[[107,774,"رَبَّنَا"],[789,1286,"آتِنَا"],[1300,1385,"فِي"],[1399,1882,"الدُّنْيَا"],[1897,2436,"حَسَنَةً"],[2621,2976,"وَفِي"],[2990,3701,"الآخِرَةِ"],[3715,4297,"حَسَنَةً"],[4468,4993,"وَقِنَا"],[5007,5547,"عَذَابَ"],[5561,6243,"النَّارِ"]],"m/salam1":[[107,774,"السَّلامُ"],[789,1243,"عَلَيْكَ"],[1257,1641,"أَيُّهَا"],[1655,2223,"النَّبِيُّ"],[2238,2777,"وَرَحْمَةُ"],[2791,3246,"اللهِ"],[3260,4198,"وَبَرَكَاتُهُ"]],"m/tasbihat":[[107,789,"سُبْحَانَ"],[803,1371,"اللهِ"],[1570,2166,"وَالحَمْدُ"],[2181,2777,"للهِ"],[3047,3431,"وَلا"],[3445,3871,"إِلَهَ"],[3885,4155,"إِلَّا"],[4169,4709,"اللهُ"],[4880,5561,"وَاللهُ"],[5576,6215,"أَكْبَرُ"]],"m/tashahhud":[[107,604,"أَشْهَدُ"],[618,732,"أَنْ"],[746,916,"لا"],[931,1343,"إِلَهَ"],[1357,1612,"إِلَّا"],[1627,2166,"اللهُ"],[2408,3104,"وَحْدَهُ"],[3118,3289,"لا"],[3303,3843,"شَرِيكَ"],[3857,4127,"لَهُ"],[4340,4965,"وَأَشْهَدُ"],[4979,5164,"أَنَّ"],[5178,5874,"مُحَمَّدًا"],[5888,6428,"عَبْدُهُ"],[6442,7152,"وَرَسُولُهُ"],[7408,7976,"اللَّهُمَّ"],[7990,8331,"صَلِّ"],[8345,8601,"عَلَى"],[8615,9340,"مُحَمَّدٍ"],[9354,9737,"وَآلِ"],[9752,10547,"مُحَمَّدٍ"]],"m/z_hamd":[[107,689,"الحَمْدُ"],[703,1357,"للهِ"]],"m/salam2":[[107,774,"السَّلامُ"],[789,1286,"عَلَيْنَا"],[1300,1740,"وَعَلَى"],[1755,2181,"عِبَادِ"],[2195,2564,"اللهِ"],[2578,3715,"الصَّالِحِينَ"]],"m/z_subhan":[[107,789,"سُبْحَانَ"],[803,1229,"اللهِ"]],"m/salam3":[[107,789,"السَّلامُ"],[803,1371,"عَلَيْكُمْ"],[1385,1939,"وَرَحْمَةُ"],[1953,2422,"اللهِ"],[2436,3374,"وَبَرَكَاتُهُ"]],"f/iq_akbar":[[107,632,"اللهُ"],[647,1300,"أَكْبَرُ"],[1470,1996,"اللهُ"],[2010,2692,"أَكْبَرُ"]],"f/iq_risala":[[107,618,"أَشْهَدُ"],[632,902,"أَنَّ"],[916,1584,"مُحَمَّدًا"],[1598,2039,"رَسُولُ"],[2053,2522,"اللهِ"],[2749,3274,"أَشْهَدُ"],[3289,3544,"أَنَّ"],[3559,4212,"مُحَمَّدًا"],[4226,4681,"رَسُولُ"],[4695,5178,"اللهِ"]],"m/qunut_faraj":[[107,419,"لا"],[434,831,"إِلَهَ"],[845,1115,"إِلَّا"],[1130,1556,"اللهُ"],[1570,2067,"الحَلِيمُ"],[2081,2848,"الكَرِيمُ"],[3090,3345,"لا"],[3360,3757,"إِلَهَ"],[3772,4027,"إِلَّا"],[4041,4453,"اللهُ"],[4468,4922,"العَلِيُّ"],[4936,5774,"العَظِيمُ"],[5973,6641,"سُبْحَانَ"],[6655,7095,"اللهِ"],[7110,7408,"رَبِّ"],[7422,8132,"السَّمَاوَاتِ"],[8147,8786,"السَّبْعِ"],[9027,9482,"وَرَبِّ"],[9496,10178,"الأَرَضِينَ"],[10192,10831,"السَّبْعِ"],[11073,11442,"وَمَا"],[11456,11968,"فِيهِنَّ"],[11982,12294,"وَمَا"],[12309,12990,"بَيْنَهُنَّ"],[13203,13672,"وَرَبِّ"],[13686,14098,"العَرْشِ"],[14112,14908,"العَظِيمِ"],[15213,15824,"وَالحَمْدُ"],[15838,16378,"للهِ"],[16392,16690,"رَبِّ"],[16705,17713,"العَالَمِينَ"]],"f/iq_tawhid":[[107,647,"أَشْهَدُ"],[661,817,"أَنْ"],[831,959,"لا"],[973,1385,"إِلَهَ"],[1399,1698,"إِلَّا"],[1712,2209,"اللهُ"],[2451,3005,"أَشْهَدُ"],[3019,3175,"أَنْ"],[3189,3317,"لا"],[3331,3786,"إِلَهَ"],[3800,4112,"إِلَّا"],[4127,4610,"اللهُ"]],"f/iq_salah":[[107,490,"حَيَّ"],[505,703,"عَلَى"],[718,1542,"الصَّلاةِ"],[1726,2166,"حَيَّ"],[2181,2394,"عَلَى"],[2408,3260,"الصَّلاةِ"]],"f/iq_falah":[[107,490,"حَيَّ"],[505,718,"عَلَى"],[732,1513,"الفَلاحِ"],[1669,2081,"حَيَّ"],[2095,2323,"عَلَى"],[2337,3104,"الفَلاحِ"]],"f/iq_qamat":[[107,348,"قَدْ"],[362,774,"قَامَتِ"],[789,1527,"الصَّلاةُ"],[1726,1982,"قَدْ"],[1996,2436,"قَامَتِ"],[2451,3246,"الصَّلاةُ"]],"f/iq_wilaya":[[107,632,"أَشْهَدُ"],[647,916,"أَنَّ"],[931,1527,"عَلِيًّا"],[1541,1925,"وَلِيُّ"],[1939,2408,"اللهِ"],[2635,3175,"أَشْهَدُ"],[3189,3473,"أَنَّ"],[3488,4155,"عَلِيًّا"],[4169,4610,"وَلِيُّ"],[4624,5121,"اللهِ"]],"f/iq_khayr":[[107,490,"حَيَّ"],[505,803,"عَلَى"],[817,1201,"خَيْرِ"],[1215,1911,"العَمَلِ"],[2166,2564,"حَيَّ"],[2578,2891,"عَلَى"],[2905,3289,"خَيْرِ"],[3303,4013,"العَمَلِ"]],"f/iq_tahlil":[[107,348,"لا"],[362,831,"إِلَهَ"],[845,1158,"إِلَّا"],[1172,1698,"اللهُ"]],"f/niyya_subh":[[107,647,"أُصَلِّي"],[661,1087,"صَلاةَ"],[1101,1684,"الصُّبْحِ"],[1911,2891,"رَكْعَتَيْنِ"],[3189,3786,"قُرْبَةً"],[3800,4027,"إِلَى"],[4041,4468,"اللهِ"],[4482,5192,"تَعَالَى"]],"f/niyya_asr":[[107,632,"أُصَلِّي"],[647,1073,"صَلاةَ"],[1087,1755,"العَصْرِ"],[1953,2479,"أَرْبَعَ"],[2493,3360,"رَكَعَاتٍ"],[3573,4169,"قُرْبَةً"],[4184,4425,"إِلَى"],[4439,4880,"اللهِ"],[4894,5632,"تَعَالَى"]],"f/niyya_maghrib":[[107,632,"أُصَلِّي"],[647,1073,"صَلاةَ"],[1087,1826,"المَغْرِبِ"],[2053,2593,"ثَلاثَ"],[2607,3445,"رَكَعَاتٍ"],[3672,4255,"قُرْبَةً"],[4269,4496,"إِلَى"],[4510,4951,"اللهِ"],[4965,5689,"تَعَالَى"]],"f/hamd":[[107,718,"الحَمْدُ"],[732,1215,"للهِ"],[1229,1485,"رَبِّ"],[1499,2408,"العَالَمِينَ"]],"f/niyya_isha":[[107,632,"أُصَلِّي"],[647,1073,"صَلاةَ"],[1087,1755,"العِشَاءِ"],[1911,2422,"أَرْبَعَ"],[2436,3274,"رَكَعَاتٍ"],[3488,4084,"قُرْبَةً"],[4098,4340,"إِلَى"],[4354,4794,"اللهِ"],[4809,5533,"تَعَالَى"]],"f/niyya_dhuhr":[[107,632,"أُصَلِّي"],[647,1073,"صَلاةَ"],[1087,1655,"الظُّهْرِ"],[1882,2394,"أَرْبَعَ"],[2408,3246,"رَكَعَاتٍ"],[3473,4070,"قُرْبَةً"],[4084,4311,"إِلَى"],[4326,4766,"اللهِ"],[4780,5490,"تَعَالَى"]],"f/takbir":[[107,590,"اللهُ"],[604,1286,"أَكْبَرُ"]],"f/ruku":[[107,803,"سُبْحَانَ"],[817,1115,"رَبِّيَ"],[1130,1726,"العَظِيمِ"],[1740,2578,"وَبِحَمْدِهِ"]],"f/kadhalik":[[107,661,"كَذَلِكَ"],[675,1172,"اللهُ"],[1186,1641,"رَبِّي"]],"f/salawat":[[107,746,"اللَّهُمَّ"],[760,1130,"صَلِّ"],[1144,1442,"عَلَى"],[1456,2166,"مُحَمَّدٍ"],[2181,2664,"وَآلِ"],[2678,3544,"مُحَمَّدٍ"]],"f/samia":[[107,604,"سَمِعَ"],[618,1101,"اللهُ"],[1115,1470,"لِمَنْ"],[1485,2138,"حَمِدَهُ"]],"f/istighfar":[[107,789,"أَسْتَغْفِرُ"],[803,1272,"اللهَ"],[1286,1712,"رَبِّي"],[1726,2351,"وَأَتُوبُ"],[2365,3090,"إِلَيْهِ"]],"f/bihawl":[[107,675,"بِحَوْلِ"],[689,1115,"اللهِ"],[1130,1925,"وَقُوَّتِهِ"],[1939,2522,"أَقُومُ"],[2536,3388,"وَأَقْعُدُ"]],"f/sujud":[[107,789,"سُبْحَانَ"],[803,1130,"رَبِّيَ"],[1144,1669,"الأَعْلَى"],[1684,2493,"وَبِحَمْدِهِ"]],"f/qunut_short":[[107,661,"رَبَّنَا"],[675,1243,"آتِنَا"],[1257,1343,"فِي"],[1357,1826,"الدُّنْيَا"],[1840,2436,"حَسَنَةً"],[2621,2891,"وَفِي"],[2905,3587,"الآخِرَةِ"],[3601,4184,"حَسَنَةً"],[4340,4965,"وَقِنَا"],[4979,5448,"عَذَابَ"],[5462,6158,"النَّارِ"]],"f/tasbihat":[[107,746,"سُبْحَانَ"],[760,1229,"اللهِ"],[1399,2053,"وَالحَمْدُ"],[2067,2649,"للهِ"],[2905,3218,"وَلا"],[3232,3672,"إِلَهَ"],[3686,3999,"إِلَّا"],[4013,4539,"اللهُ"],[4681,5348,"وَاللهُ"],[5362,6087,"أَكْبَرُ"]],"f/salam1":[[107,789,"السَّلامُ"],[803,1286,"عَلَيْكَ"],[1300,1698,"أَيُّهَا"],[1712,2365,"النَّبِيُّ"],[2380,3061,"وَرَحْمَةُ"],[3076,3559,"اللهِ"],[3573,4610,"وَبَرَكَاتُهُ"]],"f/salam3":[[107,774,"السَّلامُ"],[789,1428,"عَلَيْكُمْ"],[1442,2053,"وَرَحْمَةُ"],[2067,2536,"اللهِ"],[2550,3559,"وَبَرَكَاتُهُ"]],"f/salam2":[[107,774,"السَّلامُ"],[789,1371,"عَلَيْنَا"],[1385,1797,"وَعَلَى"],[1811,2223,"عِبَادِ"],[2238,2578,"اللهِ"],[2593,3502,"الصَّالِحِينَ"]],"f/tashahhud":[[107,647,"أَشْهَدُ"],[661,831,"أَنْ"],[845,973,"لا"],[988,1414,"إِلَهَ"],[1428,1726,"إِلَّا"],[1740,2209,"اللهُ"],[2422,3047,"وَحْدَهُ"],[3061,3232,"لا"],[3246,3757,"شَرِيكَ"],[3772,4084,"لَهُ"],[4382,5022,"وَأَشْهَدُ"],[5036,5291,"أَنَّ"],[5306,5959,"مُحَمَّدًا"],[5973,6499,"عَبْدُهُ"],[6513,7337,"وَرَسُولُهُ"],[7593,8189,"اللَّهُمَّ"],[8203,8573,"صَلِّ"],[8587,8871,"عَلَى"],[8885,9595,"مُحَمَّدٍ"],[9610,10107,"وَآلِ"],[10121,10973,"مُحَمَّدٍ"]],"f/z_subhan":[[107,746,"سُبْحَانَ"],[760,1229,"اللهِ"]],"f/z_hamd":[[107,732,"الحَمْدُ"],[746,1328,"للهِ"]],"f/qunut_faraj":[[107,348,"لا"],[362,803,"إِلَهَ"],[817,1101,"إِلَّا"],[1115,1527,"اللهُ"],[1541,2053,"الحَلِيمُ"],[2067,2834,"الكَرِيمُ"],[3076,3289,"لا"],[3303,3743,"إِلَهَ"],[3757,4056,"إِلَّا"],[4070,4468,"اللهُ"],[4482,4951,"العَلِيُّ"],[4965,5732,"العَظِيمُ"],[6002,6584,"سُبْحَانَ"],[6598,7010,"اللهِ"],[7024,7280,"رَبِّ"],[7294,7976,"السَّمَاوَاتِ"],[7990,8601,"السَّبْعِ"],[8871,9283,"وَرَبِّ"],[9297,9922,"الأَرَضِينَ"],[9936,10490,"السَّبْعِ"],[10774,11130,"وَمَا"],[11144,11655,"فِيهِنَّ"],[11669,12053,"وَمَا"],[12067,12848,"بَيْنَهُنَّ"],[13033,13445,"وَرَبِّ"],[13459,13871,"العَرْشِ"],[13885,14666,"العَظِيمِ"],[14901,15554,"وَالحَمْدُ"],[15568,16051,"للهِ"],[16065,16321,"رَبِّ"],[16335,17244,"العَالَمِينَ"]],"m/qunut_mathur":[[107,689,"اللَّهُمَّ"],[703,1144,"اغْفِرْ"],[1158,1684,"لَنَا"],[1882,2735,"وَارْحَمْنَا"],[2948,3999,"وَعَافِنَا"],[4212,4595,"وَاعْفُ"],[4610,5164,"عَنَّا"],[5377,5533,"فِي"],[5547,6101,"الدُّنْيَا"],[6115,6982,"وَالآخِرَةِ"],[7252,7678,"إِنَّكَ"],[7692,7976,"عَلَى"],[7990,8303,"كُلِّ"],[8317,8786,"شَيْءٍ"],[8800,9453,"قَدِيرٌ"]],"f/qunut_mathur":[[107,732,"اللَّهُمَّ"],[746,1243,"اغْفِرْ"],[1257,1826,"لَنَا"],[2053,2962,"وَارْحَمْنَا"],[3189,4155,"وَعَافِنَا"],[4382,4823,"وَاعْفُ"],[4837,5462,"عَنَّا"],[5689,5845,"فِي"],[5860,6357,"الدُّنْيَا"],[6371,7209,"وَالآخِرَةِ"],[7479,7962,"إِنَّكَ"],[7976,8260,"عَلَى"],[8274,8615,"كُلِّ"],[8630,9084,"شَيْءٍ"],[9098,9851,"قَدِيرٌ"]],"m/d_madmada":[[107,703,"اللَّهُمَّ"],[718,1186,"لَقِّنِّي"],[1201,1726,"حُجَّتِي"],[1740,2010,"يَوْمَ"],[2024,2706,"أَلْقَاكَ"],[2962,3644,"وَأَطْلِقْ"],[3658,4255,"لِسَانِي"],[4269,4951,"بِذِكْرِكَ"],[4965,5916,"وَشُكْرِكَ"]],"m/niyya_wudu":[[107,888,"أَتَوَضَّأُ"],[902,1598,"لِلصَّلاةِ"],[1612,2238,"قُرْبَةً"],[2252,2436,"إِلَى"],[2451,2877,"اللهِ"],[2891,3587,"تَعَالَى"]],"m/d_water":[[107,519,"بِسْمِ"],[533,987,"اللهِ"],[1002,1698,"وَبِاللهِ"],[1897,2479,"وَالْحَمْدُ"],[2493,3019,"للهِ"],[3033,3431,"الَّذِي"],[3445,3772,"جَعَلَ"],[3786,4155,"الْمَاءَ"],[4169,4837,"طَهُوراً"],[4851,5149,"وَلَمْ"],[5164,5803,"يَجْعَلْهُ"],[5817,6499,"نَجِساً"]],"m/d_istinshaq":[[107,703,"اللَّهُمَّ"],[718,845,"لا"],[860,1399,"تُحَرِّمْ"],[1414,1811,"عَلَيَّ"],[1826,2081,"رِيحَ"],[2095,2649,"الْجَنَّةِ"],[2848,3516,"وَاجْعَلْنِي"],[3530,3885,"مِمَّنْ"],[3899,4354,"يَشَمُّ"],[4368,4880,"رِيحَهَا"],[4894,5576,"وَرَوْحَهَا"],[5590,6527,"وَطِيبَهَا"]],"m/d_face":[[107,647,"اللَّهُمَّ"],[661,1073,"بَيِّضْ"],[1087,1598,"وَجْهِي"],[1612,1968,"يَوْمَ"],[1982,2564,"تَسْوَدُّ"],[2578,2834,"فِيهِ"],[2848,3587,"الْوُجُوهُ"],[3800,4127,"وَلا"],[4141,4723,"تُسَوِّدْ"],[4738,5206,"وَجْهِي"],[5220,5561,"يَوْمَ"],[5576,6158,"تَبْيَضُّ"],[6172,6428,"فِيهِ"],[6442,7181,"الْوُجُوهُ"]],"m/tashahhud_full":[[107,689,"الْحَمْدُ"],[703,1328,"للهِ"],[1556,2039,"أَشْهَدُ"],[2053,2181,"أَنْ"],[2195,2365,"لا"],[2380,2791,"إِلَهَ"],[2806,3047,"إِلَّا"],[3061,3601,"اللهُ"],[3843,4524,"وَحْدَهُ"],[4539,4723,"لا"],[4738,5263,"شَرِيكَ"],[5277,5547,"لَهُ"],[5774,6428,"وَأَشْهَدُ"],[6442,6641,"أَنَّ"],[6655,7337,"مُحَمَّدًا"],[7351,7862,"عَبْدُهُ"],[7877,8601,"وَرَسُولُهُ"],[8857,9411,"اللَّهُمَّ"],[9425,9752,"صَلِّ"],[9766,10007,"عَلَى"],[10022,10718,"مُحَمَّدٍ"],[10732,11144,"وَآلِ"],[11158,11925,"مُحَمَّدٍ"],[12124,12834,"وَتَقَبَّلْ"],[12848,13701,"شَفَاعَتَهُ"],[13942,14453,"وَارْفَعْ"],[14468,15263,"دَرَجَتَهُ"]],"m/d_right":[[107,661,"اللَّهُمَّ"],[675,1201,"أَعْطِنِي"],[1215,1769,"كِتَابِي"],[1783,2621,"بِيَمِينِي"],[2820,3445,"وَالْخُلْدَ"],[3459,3544,"فِي"],[3559,4098,"الْجِنَانِ"],[4112,4979,"بِيَسَارِي"],[5178,6030,"وَحَاسِبْنِي"],[6044,6669,"حِسَاباً"],[6684,7564,"يَسِيراً"]],"m/d_head":[[107,689,"اللَّهُمَّ"],[703,1186,"غَشِّنِي"],[1201,2010,"بِرَحْمَتِكَ"],[2024,2962,"وَبَرَكَاتِكَ"],[2976,3786,"وَعَفْوِكَ"]],"m/d_left":[[107,689,"اللَّهُمَّ"],[703,860,"لا"],[874,1428,"تُعْطِنِي"],[1442,1996,"كِتَابِي"],[2010,2919,"بِيَسَارِي"],[3118,3459,"وَلا"],[3473,4112,"تَجْعَلْهَا"],[4127,4865,"مَغْلُولَةً"],[4880,5121,"إِلَى"],[5135,5931,"عُنُقِي"],[6073,6783,"وَأَعُوذُ"],[6797,7067,"بِكَ"],[7081,7238,"مِنْ"],[7252,8005,"مُقَطَّعَاتِ"],[8019,8843,"النِّيرَانِ"]],"f/niyya_wudu":[[107,874,"أَتَوَضَّأُ"],[888,1556,"لِلصَّلاةِ"],[1570,2166,"قُرْبَةً"],[2181,2436,"إِلَى"],[2451,2919,"اللهِ"],[2934,3701,"تَعَالَى"]],"m/d_feet":[[107,661,"اللَّهُمَّ"],[675,1243,"ثَبِّتْنِي"],[1257,1442,"عَلَى"],[1456,2010,"الصِّرَاطِ"],[2024,2380,"يَوْمَ"],[2394,2834,"تَزِلُّ"],[2848,3118,"فِيهِ"],[3132,3970,"الأَقْدَامُ"],[4169,4681,"وَاجْعَلْ"],[4695,5135,"سَعْيِي"],[5149,5519,"فِيمَا"],[5533,6158,"يُرْضِيكَ"],[6172,6726,"عَنِّي"]],"f/d_water":[[107,505,"بِسْمِ"],[519,945,"اللهِ"],[959,1769,"وَبِاللهِ"],[1968,2607,"وَالْحَمْدُ"],[2621,3061,"للهِ"],[3076,3445,"الَّذِي"],[3459,3814,"جَعَلَ"],[3828,4240,"الْمَاءَ"],[4255,4965,"طَهُوراً"],[4979,5433,"وَلَمْ"],[5448,6087,"يَجْعَلْهُ"],[6101,6925,"نَجِساً"]],"f/tashahhud_full":[[107,746,"الْحَمْدُ"],[760,1343,"للهِ"],[1598,2124,"أَشْهَدُ"],[2138,2294,"أَنْ"],[2309,2436,"لا"],[2451,2877,"إِلَهَ"],[2891,3175,"إِلَّا"],[3189,3658,"اللهُ"],[3885,4510,"وَحْدَهُ"],[4524,4695,"لا"],[4709,5220,"شَرِيكَ"],[5235,5547,"لَهُ"],[5831,6499,"وَأَشْهَدُ"],[6513,6769,"أَنَّ"],[6783,7479,"مُحَمَّدًا"],[7493,8019,"عَبْدُهُ"],[8033,8885,"وَرَسُولُهُ"],[9169,9780,"اللَّهُمَّ"],[9794,10135,"صَلِّ"],[10149,10433,"عَلَى"],[10448,11101,"مُحَمَّدٍ"],[11115,11556,"وَآلِ"],[11570,12408,"مُحَمَّدٍ"],[12593,13416,"وَتَقَبَّلْ"],[13431,14297,"شَفَاعَتَهُ"],[14553,15093,"وَارْفَعْ"],[15107,15931,"دَرَجَتَهُ"]],"f/d_face":[[107,732,"اللَّهُمَّ"],[746,1158,"بَيِّضْ"],[1172,1598,"وَجْهِي"],[1612,2024,"يَوْمَ"],[2039,2607,"تَسْوَدُّ"],[2621,2862,"فِيهِ"],[2877,3559,"الْوُجُوهُ"],[3814,4169,"وَلا"],[4184,4780,"تُسَوِّدْ"],[4794,5220,"وَجْهِي"],[5235,5632,"يَوْمَ"],[5647,6201,"تَبْيَضُّ"],[6215,6499,"فِيهِ"],[6513,7223,"الْوُجُوهُ"]],"f/d_madmada":[[107,718,"اللَّهُمَّ"],[732,1257,"لَقِّنِّي"],[1272,1868,"حُجَّتِي"],[1882,2195,"يَوْمَ"],[2209,2962,"أَلْقَاكَ"],[3175,3786,"وَأَطْلِقْ"],[3800,4382,"لِسَانِي"],[4397,5064,"بِذِكْرِكَ"],[5078,5916,"وَشُكْرِكَ"]],"f/d_istinshaq":[[107,803,"اللَّهُمَّ"],[817,973,"لا"],[988,1513,"تُحَرِّمْ"],[1527,1953,"عَلَيَّ"],[1968,2238,"رِيحَ"],[2252,2862,"الْجَنَّةِ"],[3076,3743,"وَاجْعَلْنِي"],[3757,4141,"مِمَّنْ"],[4155,4652,"يَشَمُّ"],[4666,5306,"رِيحَهَا"],[5320,6073,"وَرَوْحَهَا"],[6087,7039,"وَطِيبَهَا"]],"f/d_left":[[107,774,"اللَّهُمَّ"],[789,959,"لا"],[973,1584,"تُعْطِنِي"],[1598,2181,"كِتَابِي"],[2195,3061,"بِيَسَارِي"],[3331,3672,"وَلا"],[3686,4354,"تَجْعَلْهَا"],[4368,5121,"مَغْلُولَةً"],[5135,5419,"إِلَى"],[5434,6158,"عُنُقِي"],[6428,7095,"وَأَعُوذُ"],[7110,7465,"بِكَ"],[7479,7664,"مِنْ"],[7678,8416,"مُقَطَّعَاتِ"],[8431,9240,"النِّيرَانِ"]],"f/d_right":[[107,718,"اللَّهُمَّ"],[732,1286,"أَعْطِنِي"],[1300,1882,"كِتَابِي"],[1897,2692,"بِيَمِينِي"],[2905,3516,"وَالْخُلْدَ"],[3530,3601,"فِي"],[3615,4155,"الْجِنَانِ"],[4169,5022,"بِيَسَارِي"],[5277,6144,"وَحَاسِبْنِي"],[6158,6769,"حِسَاباً"],[6783,7635,"يَسِيراً"]],"f/d_head":[[107,689,"اللَّهُمَّ"],[703,1257,"غَشِّنِي"],[1272,2081,"بِرَحْمَتِكَ"],[2095,2976,"وَبَرَكَاتِكَ"],[2990,3814,"وَعَفْوِكَ"]],"f/d_feet":[[107,718,"اللَّهُمَّ"],[732,1385,"ثَبِّتْنِي"],[1399,1584,"عَلَى"],[1598,2152,"الصِّرَاطِ"],[2166,2607,"يَوْمَ"],[2621,3090,"تَزِلُّ"],[3104,3374,"فِيهِ"],[3388,4184,"الأَقْدَامُ"],[4468,4979,"وَاجْعَلْ"],[4993,5462,"سَعْيِي"],[5476,5860,"فِيمَا"],[5874,6485,"يُرْضِيكَ"],[6499,7166,"عَنِّي"]]},"quran":{"1":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ","الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ","الرَّحْمَٰنِ الرَّحِيمِ","مَالِكِ يَوْمِ الدِّينِ","إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ","اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ","صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"],"97":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ","وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ","لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ","تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِمْ مِنْ كُلِّ أَمْرٍ","سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ"],"112":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ","اللَّهُ الصَّمَدُ","لَمْ يَلِدْ وَلَمْ يُولَدْ","وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ"],"108":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ","فَصَلِّ لِرَبِّكَ وَانْحَرْ","إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ"],"103":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ وَالْعَصْرِ","إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ","إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ"],"110":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ","وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا","فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا"],"113":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ","مِنْ شَرِّ مَا خَلَقَ","وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ","وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ","وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ"],"114":["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ النَّاسِ","مَلِكِ النَّاسِ","إِلَٰهِ النَّاسِ","مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ","الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ","مِنَ الْجِنَّةِ وَالنَّاسِ"]},"tr":{"en":{"1":["In the Name of Allah, the All-beneficent, the All-merciful.","All praise belongs to Allah, Lord of all the worlds,","the All-beneficent, the All-merciful,","Master of the Day of Retribution.","You [alone] do we worship, and to You [alone] do we turn for help.","Guide us on the straight path,","the path of those whom You have blessed — such as have not incurred Your wrath, nor are astray."],"97":["Indeed We sent it down on the Night of Ordainment.","And what will show you what is the Night of Ordainment?","The Night of Ordainment is better than a thousand months.","In it the angels and the Spirit descend, by the leave of their Lord, with every command.","It is peaceful until the rising of the dawn."],"112":["Say, ‘He is Allah, the One.","Allah is the All-embracing.","He neither begat, nor was begotten,","nor has He any equal.’"],"108":["Indeed We have given you abundance.","So pray to your Lord, and sacrifice [the sacrificial camel].","Indeed it is your enemy who is without posterity."],"103":["By Time!","Man is indeed in loss,","except those who have faith and do righteous deeds, and enjoin one another to [follow] the truth, and enjoin one another to patience."],"110":["When Allah’s help comes with victory,","and you see the people entering Allah’s religion in throngs,","celebrate the praise of your Lord, and plead to Him for forgiveness. Indeed, He is all-clement."],"113":["Say, ‘I seek the protection of the Lord of the daybreak","from the evil of what He has created,","and from the evil of the dark night when it falls,","and from the evil of the witches, who blow on knots,","and from the evil of the envious one when he envies.’"],"114":["Say, ‘I seek the protection of the Lord of humans,","Sovereign of humans,","God of humans,","from the evil of the sneaky tempter","who puts temptations into the breasts of humans,","from among the jinn and humans.’"]},"de":{"1":["Im Namen Allahs, des Allerbarmers, des Barmherzigen.","(Alles) Lob gehört Allah, dem Herrn der Welten,","dem Allerbarmer, dem Barmherzigen,","dem Herrscher am Tag des Gerichts.","Dir allein dienen wir, und zu Dir allein flehen wir um Hilfe.","Leite uns den geraden Weg,","den Weg derjenigen, denen Du Gunst erwiesen hast, nicht derjenigen, die (Deinen) Zorn erregt haben, und nicht der Irregehenden!"],"97":["Wir haben ihn ja in der Nacht der Bestimmung hinabgesandt.","Und was läßt dich wissen, was die Nacht der Bestimmung ist?","Die Nacht der Bestimmung ist besser als tausend Monate.","Es kommen die Engel und der Geist in ihr mit der Erlaubnis ihres Herrn mit jeder Angelegenheit herab.","Frieden ist sie bis zum Anbruch der Morgendämmerung."],"112":["Sag: Er ist Allah, ein Einer,","Allah, der Überlegene.","Er hat nicht gezeugt und ist nicht gezeugt worden,","und niemand ist Ihm jemals gleich."],"108":["Wir haben dir ja al-Kautar gegeben.","So bete zu deinem Herrn und opfere.","Gewiß, derjenige, der dich haßt, - er ist vom Guten abgetrennt ."],"103":["Beim Zeitalter!","Der Mensch befindet sich wahrlich in Verlust,","außer denjenigen, die glauben und rechtschaffene Werke tun und einander die Wahrheit eindringlich empfehlen und einander die Standhaftigkeit eindringlich empfehlen."],"110":["Wenn Allahs Hilfe kommt und der Sieg","und du die Menschen in Allahs Religion in Scharen eintreten siehst,","dann lobpreise deinen Herrn und bitte Ihn um Vergebung; gewiß, Er ist Reueannehmend."],"113":["Sag: Ich nehme Zuflucht beim Herrn des Tagesanbruchs","vor dem Übel dessen, was Er erschaffen hat,","und vor dem Übel der Dunkelheit, wenn sie zunimmt,","und vor dem Übel der Knotenanbläserinnen","und vor dem Übel eines (jeden) Neidenden, wenn er neidet."],"114":["Sag: Ich nehme Zuflucht beim Herrn der Menschen,","dem König der Menschen,","dem Gott der Menschen,","vor dem Übel des Einflüsterers, des Davonschleichers,","der in die Brüste der Menschen einflüstert,","von den Ginn und den Menschen."]},"tl":{"1":["Bismillaahir Rahmaanir Raheem","Alhamdu lillaahi Rabbil 'aalameen","Ar-Rahmaanir-Raheem","Maaliki Yawmid-Deen","Iyyaaka na'budu wa lyyaaka nasta'een","Ihdinas-Siraatal-Mustaqeem","Siraatal-lazeena an'amta 'alaihim ghayril-maghdoobi 'alaihim wa lad-daaalleen"],"97":["Innaa anzalnaahu fee lailatil qadr","Wa maa adraaka ma lailatul qadr","Lailatul qadri khairum min alfee shahr","Tanaz zalul malaa-ikatu war roohu feeha bi izni-rab bihim min kulli amr","Salaamun hiya hattaa mat la'il fajr"],"112":["Qul huwal laahu ahad","Allah hus-samad","Lam yalid wa lam yoolad","Wa lam yakul-lahu kufuwan ahad"],"108":["Innaa a'taina kal kauthar","Fa salli li rabbika wanhar","Inna shani-aka huwal abtar"],"103":["Wal' asr","Innal insaana lafee khusr","Il lal lazeena aamanu wa 'amilus saali haati wa tawa saw bil haqqi wa tawa saw bis sabr"],"110":["Iza jaa-a nas rullahi walfath","Wa ra-aitan naasa yadkhuloona fee deenil laahi afwajah","Fa sab bih bihamdi rabbika was taghfir, innahu kaana tawwaaba"],"113":["Qul a'uzoo bi rabbil-falaq","Min sharri ma khalaq","Wa min sharri ghasiqin iza waqab","Wa min sharrin-naffaa-thaati fil 'uqad","Wa min shar ri haasidin iza hasad"],"114":["Qul a'uzu birabbin naas","Malikin naas","Ilaahin naas","Min sharril was waasil khannaas","Al lazee yuwas wisu fee sudoorin naas","Minal jinnati wan naas"]}},"texts":{"CLIP_TR":{"iq_akbar":{"tl":"Allahu akbar, Allahu akbar","de":"Allah ist größer (als alles), Allah ist größer.","en":"Allah is greater (than everything), Allah is greater."},"iq_tawhid":{"tl":"Ashhadu an la ilaha illallah (2×)","de":"Ich bezeuge, dass es keinen Gott gibt außer Allah.","en":"I bear witness that there is no god but Allah."},"iq_risala":{"tl":"Ashhadu anna Muhammadan rasulullah (2×)","de":"Ich bezeuge, dass Muhammad der Gesandte Allahs ist.","en":"I bear witness that Muhammad is the Messenger of Allah."},"iq_wilaya":{"tl":"Ashhadu anna 'Aliyyan waliyyullah (2×)","de":"Ich bezeuge, dass Ali der Wali (Freund und Beschützer) Allahs ist.","en":"I bear witness that Ali is the Wali (friend and guardian) of Allah."},"iq_salah":{"tl":"Hayya 'alas-salah (2×)","de":"Kommt zum Gebet!","en":"Come to prayer!"},"iq_falah":{"tl":"Hayya 'alal-falah (2×)","de":"Kommt zum Erfolg!","en":"Come to success!"},"iq_khayr":{"tl":"Hayya 'ala khayril-'amal (2×)","de":"Kommt zur besten Tat!","en":"Come to the best of deeds!"},"iq_qamat":{"tl":"Qad qamatis-salah (2×)","de":"Das Gebet beginnt jetzt.","en":"The prayer is starting now."},"iq_tahlil":{"tl":"La ilaha illallah","de":"Es gibt keinen Gott außer Allah.","en":"There is no god but Allah."},"niyya_subh":{"tl":"Usalli salatas-subhi rak'atayni qurbatan ilallahi ta'ala","de":"Ich bete das Morgengebet, zwei Rak'as, um Allah nahe zu sein.","en":"I pray the Dawn prayer, two rak'as, to come close to Allah."},"niyya_dhuhr":{"tl":"Usalli salataz-zuhri arba'a raka'atin qurbatan ilallahi ta'ala","de":"Ich bete das Mittagsgebet, vier Rak'as, um Allah nahe zu sein.","en":"I pray the Noon prayer, four rak'as, to come close to Allah."},"niyya_asr":{"tl":"Usalli salatal-'asri arba'a raka'atin qurbatan ilallahi ta'ala","de":"Ich bete das Nachmittagsgebet, vier Rak'as, um Allah nahe zu sein.","en":"I pray the Afternoon prayer, four rak'as, to come close to Allah."},"niyya_maghrib":{"tl":"Usalli salatal-maghribi thalatha raka'atin qurbatan ilallahi ta'ala","de":"Ich bete das Abendgebet, drei Rak'as, um Allah nahe zu sein.","en":"I pray the Sunset prayer, three rak'as, to come close to Allah."},"niyya_isha":{"tl":"Usalli salatal-'isha'i arba'a raka'atin qurbatan ilallahi ta'ala","de":"Ich bete das Nachtgebet, vier Rak'as, um Allah nahe zu sein.","en":"I pray the Night prayer, four rak'as, to come close to Allah."},"takbir":{"tl":"Allahu akbar","de":"Allah ist größer (als alles).","en":"Allah is greater (than everything)."},"hamd":{"tl":"Al-hamdu lillahi rabbil-'alamin","de":"Alles Lob gehört Allah, dem Herrn der Welten.","en":"All praise belongs to Allah, Lord of the worlds."},"kadhalik":{"tl":"Kadhalikallahu rabbi","de":"So ist Allah, mein Herr.","en":"Such is Allah, my Lord."},"ruku":{"tl":"Subhana rabbiyal-'azimi wa bihamdih","de":"Gepriesen sei mein Herr, der Großartige, und Lob sei Ihm.","en":"Glory be to my Lord, the Great, and praise be to Him."},"salawat":{"tl":"Allahumma salli 'ala Muhammadin wa ali Muhammad","de":"O Allah, segne Muhammad und die Familie Muhammads.","en":"O Allah, bless Muhammad and the family of Muhammad."},"samia":{"tl":"Sami'allahu liman hamidah","de":"Allah hört den, der Ihn lobt.","en":"Allah hears whoever praises Him."},"sujud":{"tl":"Subhana rabbiyal-a'la wa bihamdih","de":"Gepriesen sei mein Herr, der Höchste, und Lob sei Ihm.","en":"Glory be to my Lord, the Most High, and praise be to Him."},"istighfar":{"tl":"Astaghfirullaha rabbi wa atubu ilayh","de":"Ich bitte Allah, meinen Herrn, um Vergebung und wende mich Ihm zu.","en":"I ask Allah, my Lord, for forgiveness and turn back to Him."},"bihawl":{"tl":"Bihawlillahi wa quwwatihi aqumu wa aq'ud","de":"Mit Allahs Hilfe und Kraft stehe ich auf und setze mich.","en":"By the help and strength of Allah I stand up and sit down."},"qunut_mathur":{"tl":"Allahummaghfir lana, warhamna, wa 'afina, wa'fu 'anna, fid-dunya wal-akhirah, innaka 'ala kulli shay'in qadir","de":"O Allah, vergib uns, erbarme Dich unser, schenke uns Gesundheit und verzeih uns, in dieser Welt und im Jenseits. Du hast Macht über alle Dinge.","en":"O Allah, forgive us, have mercy on us, keep us well and pardon us, in this world and the next. You have power over all things."},"qunut_faraj":{"tl":"La ilaha illallahul-halimul-karim, la ilaha illallahul-'aliyyul-'azim, subhanallahi rabbis-samawatis-sab', wa rabbil-aradinas-sab', wa ma fihinna wa ma baynahunn, wa rabbil-'arshil-'azim, wal-hamdu lillahi rabbil-'alamin","de":"Es gibt keinen Gott außer Allah, dem Nachsichtigen, dem Edlen. Es gibt keinen Gott außer Allah, dem Erhabenen, dem Gewaltigen. Gepriesen sei Allah, der Herr der sieben Himmel und der sieben Erden, und dessen, was in ihnen und zwischen ihnen ist, und der Herr des gewaltigen Throns. Alles Lob gehört Allah, dem Herrn der Welten.","en":"There is no god but Allah, the Forbearing, the Generous. There is no god but Allah, the Exalted, the Mighty. Glory be to Allah, Lord of the seven heavens and the seven earths, and of all that is in them and between them, and Lord of the mighty Throne. All praise belongs to Allah, Lord of the worlds."},"qunut_short":{"tl":"Rabbana atina fid-dunya hasanatan, wa fil-akhirati hasanatan, wa qina 'adhaban-nar","de":"Unser Herr, gib uns in dieser Welt Gutes und im Jenseits Gutes, und bewahre uns vor der Strafe des Feuers.","en":"Our Lord, give us good in this world and good in the Hereafter, and save us from the punishment of the Fire."},"tasbihat":{"tl":"Subhanallah, wal-hamdu lillah, wa la ilaha illallah, wallahu akbar","de":"Gepriesen sei Allah, alles Lob gehört Allah, es gibt keinen Gott außer Allah, und Allah ist größer.","en":"Glory be to Allah, all praise belongs to Allah, there is no god but Allah, and Allah is greater."},"tashahhud":{"tl":"Ashhadu an la ilaha illallahu wahdahu la sharika lah, wa ashhadu anna Muhammadan 'abduhu wa rasuluh, Allahumma salli 'ala Muhammadin wa ali Muhammad","de":"Ich bezeuge, dass es keinen Gott gibt außer Allah, dem Einzigen ohne Partner, und ich bezeuge, dass Muhammad Sein Diener und Gesandter ist. O Allah, segne Muhammad und die Familie Muhammads.","en":"I bear witness that there is no god but Allah, the One without partner, and I bear witness that Muhammad is His servant and messenger. O Allah, bless Muhammad and the family of Muhammad."},"salam1":{"tl":"As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh","de":"Friede sei mit dir, o Prophet, und Allahs Barmherzigkeit und Sein Segen.","en":"Peace be upon you, O Prophet, and the mercy of Allah and His blessings."},"salam2":{"tl":"As-salamu 'alayna wa 'ala 'ibadillahis-salihin","de":"Friede sei mit uns und mit den rechtschaffenen Dienern Allahs.","en":"Peace be upon us and upon the righteous servants of Allah."},"salam3":{"tl":"As-salamu 'alaykum wa rahmatullahi wa barakatuh","de":"Friede sei mit euch und Allahs Barmherzigkeit und Sein Segen.","en":"Peace be upon you all and the mercy of Allah and His blessings."},"z_hamd":{"tl":"Al-hamdu lillah","de":"Alles Lob gehört Allah.","en":"All praise belongs to Allah."},"z_subhan":{"tl":"Subhanallah","de":"Gepriesen sei Allah.","en":"Glory be to Allah."},"tashahhud_full":{"tl":"Al-hamdu lillah. Ashhadu an la ilaha illallahu wahdahu la sharika lah, wa ashhadu anna Muhammadan 'abduhu wa rasuluh, Allahumma salli 'ala Muhammadin wa ali Muhammad, wa taqabbal shafa'atahu, warfa' darajatah","de":"Alles Lob gehört Allah. Ich bezeuge, dass es keinen Gott gibt außer Allah, dem Einzigen ohne Partner, und ich bezeuge, dass Muhammad Sein Diener und Gesandter ist. O Allah, segne Muhammad und die Familie Muhammads, nimm seine Fürsprache an und erhöhe seinen Rang.","en":"All praise belongs to Allah. I bear witness that there is no god but Allah, the One without partner, and I bear witness that Muhammad is His servant and messenger. O Allah, bless Muhammad and the family of Muhammad, accept his intercession and raise his rank."},"niyya_wudu":{"tl":"Atawadda'u lis-salati qurbatan ilallahi ta'ala","de":"Ich mache die Gebetswaschung für das Gebet, um Allah nahe zu sein.","en":"I perform wudu for the prayer, to come close to Allah."},"d_water":{"tl":"Bismillahi wa billah, wal-hamdu lillahil-ladhi ja'alal-ma'a tahuran wa lam yaj'alhu najisa","de":"Im Namen Allahs und mit Allah. Alles Lob gehört Allah, der das Wasser rein und reinigend gemacht hat und nicht unrein.","en":"In the name of Allah and by Allah. All praise belongs to Allah who made water pure and purifying and did not make it impure."},"d_madmada":{"tl":"Allahumma laqqini hujjati yawma alqak, wa atliq lisani bidhikrika wa shukrik","de":"O Allah, gib mir die richtige Antwort ein an dem Tag, an dem ich Dir begegne, und lass meine Zunge Dich erwähnen und Dir danken.","en":"O Allah, prompt me with my answer on the day I meet You, and free my tongue to remember You and thank You."},"d_istinshaq":{"tl":"Allahumma la tuharrim 'alayya rihal-jannah, waj'alni mimman yashummu rihaha wa rawhaha wa tibaha","de":"O Allah, verwehre mir nicht den Duft des Paradieses, und lass mich zu denen gehören, die seinen Duft, seine Frische und seinen Wohlgeruch riechen.","en":"O Allah, do not deny me the scent of Paradise, and make me one of those who smell its scent, its breeze and its fragrance."},"d_face":{"tl":"Allahumma bayyid wajhi yawma taswaddu fihil-wujuh, wa la tusawwid wajhi yawma tabyaddu fihil-wujuh","de":"O Allah, lass mein Gesicht hell sein an dem Tag, an dem Gesichter dunkel werden, und lass es nicht dunkel sein an dem Tag, an dem Gesichter hell werden.","en":"O Allah, brighten my face on the day when faces darken, and do not darken my face on the day when faces brighten."},"d_right":{"tl":"Allahumma a'tini kitabi biyamini, wal-khulda fil-jinani biyasari, wa hasibni hisaban yasira","de":"O Allah, gib mir mein Buch (meiner Taten) in die rechte Hand und das ewige Leben im Paradies in die linke, und rechne leicht mit mir ab.","en":"O Allah, give me my book (of deeds) in my right hand and eternal life in the gardens in my left, and make my reckoning easy."},"d_left":{"tl":"Allahumma la tu'tini kitabi biyasari, wa la taj'alha maghlulatan ila 'unuqi, wa a'udhu bika min muqatta'atin-niran","de":"O Allah, gib mir mein Buch nicht in die linke Hand und lass sie nicht an meinen Hals gefesselt sein. Ich suche Zuflucht bei Dir vor den Gewändern des Feuers.","en":"O Allah, do not give me my book in my left hand, nor let it be chained to my neck. I seek refuge in You from the garments of fire."},"d_head":{"tl":"Allahumma ghashshini birahmatika wa barakatika wa 'afwik","de":"O Allah, umhülle mich mit Deiner Barmherzigkeit, Deinem Segen und Deiner Vergebung.","en":"O Allah, cover me with Your mercy, Your blessings and Your pardon."},"d_feet":{"tl":"Allahumma thabbitni 'alas-sirati yawma tazillu fihil-aqdam, waj'al sa'yi fima yurdika 'anni","de":"O Allah, lass mich fest auf dem Pfad (Sirat) stehen an dem Tag, an dem die Füße ausrutschen, und lass mein Streben in dem sein, womit Du zufrieden bist.","en":"O Allah, keep me firm on the Path on the day when feet slip, and let my effort be in what pleases You."}},"STEPS":{"iqama":{"name":{"ar":"الإقامة","de":"Iqama","en":"Iqama"},"say":{"ar":"نبدأ بالإقامة، وهي مستحبّة قبل الصلاة.","de":"Zuerst sprechen wir die Iqama. Sie ist vor dem Gebet empfohlen.","en":"First we say the Iqama. It is recommended before the prayer."},"note":{"ar":"«أشهد أن عليًّا وليّ الله» تُقال بقصد التبرّك لا بقصد الجزئية.","de":"„Ich bezeuge, dass Ali der Wali Allahs ist“ wird zum Segen gesagt, nicht als Teil der Iqama.","en":"“I bear witness that Ali is the Wali of Allah” is said for blessing, not as a part of the Iqama."},"src":["iqama"]},"niyya":{"name":{"ar":"النيّة","de":"Absicht (Niyya)","en":"Intention (Niyya)"},"say":{"ar":"النيّة: أن تقصد الصلاة بقلبك قربةً إلى الله.","de":"Die Absicht: Du nimmst dir im Herzen vor, für Allah zu beten.","en":"The intention: in your heart you decide to pray for Allah."},"note":{"ar":"النيّة محلّها القلب، ونطقها هنا للتعليم فقط.","de":"Die Absicht ist im Herzen. Sie wird hier nur zum Lernen laut gesagt.","en":"The intention is in the heart. It is said aloud here only for learning."},"src":[]},"ihram":{"name":{"ar":"تكبيرة الإحرام","de":"Eröffnungs-Takbir","en":"Opening Takbir"},"say":{"ar":"ارفع يديك حيال وجهك وقل: الله أكبر.","de":"Hebe deine Hände bis vor dein Gesicht und sage: Allahu akbar.","en":"Raise your hands up to your face and say: Allahu akbar."},"note":{"ar":"بها تدخل في الصلاة. اليدان مرفوعتان حيال الوجه، والأصابع مضمومة.","de":"Damit beginnt das Gebet. Die Hände sind vor dem Gesicht, die Finger geschlossen.","en":"With it the prayer begins. Hands at the level of the face, fingers together."},"src":["hammad"]},"fatiha":{"name":{"ar":"سورة الفاتحة","de":"Sure al-Fatiha","en":"Surah al-Fatiha"},"say":{"ar":"اقرأ سورة الفاتحة بهدوء وترتيل.","de":"Lies jetzt die Sure al-Fatiha, ruhig und deutlich.","en":"Now recite Surah al-Fatiha, calmly and clearly."},"note":{"ar":"اليدان مرسلتان على الفخذين والأصابع مضمومة، والقدمان متقاربتان نحو القبلة. ولا يُقال «آمين».","de":"Die Hände liegen auf den Oberschenkeln, die Füße nah beieinander Richtung Qibla. Man sagt danach nicht „Amin“.","en":"Hands rest on the thighs, feet close together facing the Qibla. Do not say “Amin” afterwards."},"src":["hammad","jamil","safwan"]},"hamd":{"name":{"ar":"بعد الفاتحة","de":"Nach der Fatiha","en":"After al-Fatiha"},"say":{"ar":"بعد الفاتحة يُستحبّ أن تقول: الحمد لله ربّ العالمين.","de":"Nach der Fatiha ist es empfohlen zu sagen: Alhamdu lillahi rabbil-alamin.","en":"After al-Fatiha it is recommended to say: Alhamdu lillahi rabbil-alamin."},"note":{"ar":"بدل «آمين» يقول المصلّي: الحمد لله ربّ العالمين.","de":"Statt „Amin“ sagt man: Alhamdu lillahi rabbil-'alamin.","en":"Instead of “Amin” one says: Alhamdu lillahi rabbil-'alamin."},"src":["jamil"]},"surah":{"name":{"ar":"سورة","de":"Sure","en":"Surah"},"say":{"ar":"الآن اقرأ سورة كاملة.","de":"Jetzt liest du eine ganze Sure.","en":"Now recite one complete surah."},"note":{"ar":"البسملة آيةٌ من كل سورة فتُقرأ معها.","de":"Die Basmala gehört zu jeder Sure und wird mitgelesen.","en":"The Basmala is a verse of every surah and is recited with it."},"src":["hammad","safwan","qadr_ikhlas"]},"kadhalik":{"name":{"ar":"بعد سورة الإخلاص","de":"Nach Sure al-Ikhlas","en":"After Surah al-Ikhlas"},"say":{"ar":"بعد سورة الإخلاص يُستحبّ أن تقول: كذلك الله ربي.","de":"Nach der Sure al-Ikhlas ist es empfohlen zu sagen: Kadhalikallahu rabbi.","en":"After Surah al-Ikhlas it is recommended to say: Kadhalikallahu rabbi."},"note":{"ar":"","de":"","en":""},"src":["kadhalik"]},"qunut_takbir":{"name":{"ar":"تكبيرة القنوت","de":"Takbir vor dem Qunut","en":"Takbir before Qunut"},"say":{"ar":"كبّر رافعًا يديك قبل القنوت.","de":"Sage Allahu akbar und hebe dabei die Hände, vor dem Qunut.","en":"Say Allahu akbar with raised hands before the Qunut."},"note":{"ar":"على المشهور في الرسائل العملية.","de":"So in den gängigen Rechtshandbüchern.","en":"As in the common practical law manuals."},"src":[]},"qunut":{"name":{"ar":"القنوت","de":"Qunut (Bittgebet)","en":"Qunut (supplication)"},"say":{"ar":"القنوت: ارفع كفّيك أمام وجهك وادعُ الله.","de":"Qunut: Halte deine Hände vor dein Gesicht, die Handflächen nach oben, und bitte Allah.","en":"Qunut: hold your hands in front of your face, palms up, and ask Allah."},"note":{"ar":"مستحب في الركعة الثانية قبل الركوع، ويجزي فيه كل دعاء.","de":"Empfohlen in der zweiten Rak'a vor der Verbeugung. Jedes Bittgebet ist erlaubt.","en":"Recommended in the second rak'a before bowing. Any supplication is allowed."},"src":["qunut_place","qunut_saad","qunut_any","qunut_faraj"]},"tasbihat":{"name":{"ar":"التسبيحات الأربع","de":"Die vier Lobpreisungen","en":"The four glorifications"},"say":{"ar":"في الركعة الثالثة والرابعة نقول التسبيحات الأربع ثلاث مرات.","de":"In der dritten und vierten Rak'a sagen wir die vier Lobpreisungen dreimal.","en":"In the third and fourth rak'a we say the four glorifications three times."},"note":{"ar":"تجزئ مرة واحدة، والأحوط ثلاثًا. ويجوز بدلها قراءة الفاتحة.","de":"Einmal genügt, dreimal ist vorsichtiger. Man darf stattdessen auch die Fatiha lesen.","en":"Once is enough, three times is more cautious. Al-Fatiha may be recited instead."},"src":["tasbih_zurara","tasbih_rida"]},"ruku_takbir":{"name":{"ar":"تكبيرة الركوع","de":"Takbir vor der Verbeugung","en":"Takbir before bowing"},"say":{"ar":"ارفع يديك وقل: الله أكبر، ثم اركع.","de":"Hebe die Hände, sage Allahu akbar und verbeuge dich dann.","en":"Raise your hands, say Allahu akbar, then bow."},"note":{"ar":"","de":"","en":""},"src":["hammad"]},"ruku":{"name":{"ar":"الركوع","de":"Verbeugung (Ruku')","en":"Bowing (Ruku')"},"say":{"ar":"اركع: ضع كفّيك على ركبتيك واجعل ظهرك مستويًا.","de":"Verbeuge dich: Hände auf die Knie, der Rücken ganz gerade.","en":"Bow down: hands on your knees, your back straight and flat."},"note":{"ar":"ظهرٌ مستوٍ حتى لو صُبّت عليه قطرة ماء لم تزل، والعنق ممدود. والذكر يجزي مرة، وفي حديث حماد ثلاثًا.","de":"Der Rücken so gerade, dass ein Wassertropfen liegen bliebe, der Hals gestreckt. Einmal genügt; Imam as-Sadiq sagte es dreimal.","en":"The back so flat that a drop of water would stay on it, neck stretched. Once is enough; Imam al-Sadiq said it three times."},"src":["hammad","salawat_ruku"]},"rise":{"name":{"ar":"القيام بعد الركوع","de":"Aufrichten nach der Verbeugung","en":"Standing up after bowing"},"say":{"ar":"ارفع رأسك وقف مستقيمًا، وقل: سمع الله لمن حمده.","de":"Richte dich gerade auf und sage: Sami'allahu liman hamidah.","en":"Stand up straight and say: Sami'allahu liman hamidah."},"note":{"ar":"تعتدل قائمًا مطمئنًا.","de":"Steh ganz gerade und ruhig.","en":"Stand completely straight and still."},"src":["hammad"]},"sujud_takbir":{"name":{"ar":"تكبيرة السجود","de":"Takbir vor der Niederwerfung","en":"Takbir before prostration"},"say":{"ar":"كبّر رافعًا يديك، ثم اسجد.","de":"Sage Allahu akbar mit erhobenen Händen und wirf dich dann nieder.","en":"Say Allahu akbar with raised hands, then prostrate."},"note":{"ar":"","de":"","en":""},"src":["hammad"]},"sujud1":{"name":{"ar":"السجدة الأولى","de":"Erste Niederwerfung (Sajda)","en":"First prostration (Sajda)"},"say":{"ar":"اسجد على سبعة أعضاء: الجبهة على التربة، والكفّين، والركبتين، وإبهامي القدمين.","de":"Wirf dich nieder auf sieben Körperteile: die Stirn auf die Turba, beide Hände, beide Knie und beide großen Zehen.","en":"Prostrate on seven parts: forehead on the turba, both palms, both knees and both big toes."},"note":{"ar":"الجبهة على الأرض أو ما أنبتت غير المأكول والملبوس، ويُستحب وضع الأنف. المرفقان مرفوعان عن الأرض.","de":"Die Stirn auf Erde oder Pflanzliches, das man nicht isst oder anzieht. Die Nase auch auf den Boden ist empfohlen. Die Ellbogen bleiben vom Boden weg.","en":"Forehead on earth or plants that are not eaten or worn. Placing the nose down too is recommended. Elbows stay off the floor."},"src":["hammad","sujud_earth","turba"]},"raise":{"name":{"ar":"رفع الرأس من السجدة","de":"Aufrichten aus der Sajda","en":"Rising from the Sajda"},"say":{"ar":"ارفع رأسك واجلس، وقل: الله أكبر.","de":"Hebe den Kopf, setz dich und sage: Allahu akbar.","en":"Lift your head, sit up and say: Allahu akbar."},"note":{"ar":"","de":"","en":""},"src":["hammad"]},"between":{"name":{"ar":"الجلوس بين السجدتين","de":"Sitzen zwischen den Sajdas","en":"Sitting between the two Sajdas"},"say":{"ar":"اجلس مطمئنًا وقل: أستغفر الله ربي وأتوب إليه.","de":"Sitz ruhig und sage: Astaghfirullaha rabbi wa atubu ilayh.","en":"Sit calmly and say: Astaghfirullaha rabbi wa atubu ilayh."},"note":{"ar":"التورّك: الجلوس على الفخذ الأيسر، وظاهر القدم اليمنى على باطن اليسرى.","de":"Tawarruk: auf dem linken Oberschenkel sitzen, den rechten Fußrücken auf die linke Fußsohle.","en":"Tawarruk: sit on the left thigh with the top of the right foot on the sole of the left."},"src":["hammad"]},"sujud2_takbir":{"name":{"ar":"تكبيرة السجدة الثانية","de":"Takbir vor der zweiten Sajda","en":"Takbir before the second Sajda"},"say":{"ar":"كبّر وأنت جالس، ثم اسجد مرة ثانية.","de":"Sage im Sitzen Allahu akbar und wirf dich ein zweites Mal nieder.","en":"Say Allahu akbar while sitting, then prostrate a second time."},"note":{"ar":"","de":"","en":""},"src":["hammad"]},"sujud2":{"name":{"ar":"السجدة الثانية","de":"Zweite Niederwerfung (Sajda)","en":"Second prostration (Sajda)"},"say":{"ar":"والآن السجدة الثانية، مثل الأولى.","de":"Jetzt die zweite Sajda, genau wie die erste.","en":"Now the second Sajda, just like the first."},"note":{"ar":"","de":"","en":""},"src":["hammad"]},"tashahhud":{"name":{"ar":"التشهّد","de":"Tashahhud (Glaubensbezeugung)","en":"Tashahhud (testimony)"},"say":{"ar":"اجلس متورّكًا واقرأ التشهّد.","de":"Setz dich und sprich den Tashahhud.","en":"Sit and say the Tashahhud."},"note":{"ar":"يداك على فخذيك والأصابع مضمومة. وأقلّه الشهادتان، ثم الصلاة على محمد وآل محمد.","de":"Die Hände auf den Oberschenkeln. Mindestens die zwei Glaubensbezeugungen, dann der Segen für Muhammad und seine Familie.","en":"Hands on the thighs. At least the two testimonies, then blessings on Muhammad and his family."},"src":["tashahhud","tashahhud_min","hammad"]},"salam":{"name":{"ar":"التسليم","de":"Friedensgruß (Taslim)","en":"Greeting of peace (Taslim)"},"say":{"ar":"نختم الصلاة بالتسليم.","de":"Wir beenden das Gebet mit dem Friedensgruß.","en":"We end the prayer with the greeting of peace."},"note":{"ar":"الأول مستحب، ويجب أحد الأخيرين، والأحوط الإتيان بـ«السلام عليكم ورحمة الله وبركاته». وبه تخرج من الصلاة.","de":"Der erste Gruß ist empfohlen, einer der letzten beiden ist Pflicht (vorsichtiger: „As-salamu 'alaykum…“). Damit ist das Gebet beendet.","en":"The first greeting is recommended, one of the last two is obligatory (more cautious: “As-salamu 'alaykum…”). With it the prayer ends."},"src":["salam"]},"istiraha":{"name":{"ar":"جلسة الاستراحة","de":"Kurze Sitzpause","en":"Short rest sitting"},"say":{"ar":"اجلس قليلًا حتى تطمئنّ، ثم قم.","de":"Setz dich kurz ganz ruhig hin, dann steh auf.","en":"Sit for a moment until you are still, then stand up."},"note":{"ar":"","de":"","en":""},"src":["bihawl"]},"stand_next":{"name":{"ar":"القيام للركعة التالية","de":"Aufstehen zur nächsten Rak'a","en":"Standing for the next rak'a"},"say":{"ar":"قم للركعة التالية وقل: بحول الله وقوته أقوم وأقعد.","de":"Steh auf zur nächsten Rak'a und sage: Bihawlillahi wa quwwatihi aqumu wa aq'ud.","en":"Stand up for the next rak'a and say: Bihawlillahi wa quwwatihi aqumu wa aq'ud."},"note":{"ar":"تنهض معتمدًا على يديك.","de":"Du stehst auf und stützt dich dabei auf die Hände.","en":"You rise, leaning on your hands."},"src":["bihawl"]},"taqib_takbir":{"name":{"ar":"التكبيرات الثلاث","de":"Drei Takbirs nach dem Gebet","en":"Three Takbirs after the prayer"},"say":{"ar":"بعد الصلاة نرفع أيدينا ونكبّر ثلاث مرات.","de":"Nach dem Gebet heben wir die Hände und sagen dreimal Allahu akbar.","en":"After the prayer we raise our hands and say Allahu akbar three times."},"note":{"ar":"","de":"","en":""},"src":["takbir3"]},"zahra":{"name":{"ar":"تسبيح الزهراء (ع)","de":"Tasbih der Zahra (a)","en":"Tasbih of al-Zahra (a)"},"say":{"ar":"تسبيح الزهراء عليها السلام: الله أكبر أربعًا وثلاثين، والحمد لله ثلاثًا وثلاثين، وسبحان الله ثلاثًا وثلاثين.","de":"Der Tasbih von Fatima az-Zahra: 34 mal Allahu akbar, 33 mal Alhamdu lillah und 33 mal Subhanallah.","en":"The Tasbih of Fatima al-Zahra: Allahu akbar 34 times, Alhamdu lillah 33 times and Subhanallah 33 times."},"note":{"ar":"قال الإمام الصادق (ع): إنّا نأمر صبياننا بتسبيح فاطمة كما نأمرهم بالصلاة.","de":"Imam as-Sadiq (a) sagte: „Wir lehren unsere Kinder den Tasbih Fatimas, so wie wir sie das Gebet lehren.“","en":"Imam al-Sadiq (a) said: “We tell our children to do the Tasbih of Fatima just as we tell them to pray.”"},"src":["zahra_count","zahra_kids"]},"end":{"name":{"ar":"تقبّل الله","de":"Möge Allah es annehmen","en":"May Allah accept it"},"say":{"ar":"أحسنت! تقبّل الله صلاتك.","de":"Super gemacht! Möge Allah dein Gebet annehmen.","en":"Well done! May Allah accept your prayer."},"note":{"ar":"أعد الصلاة متى شئت حتى تحفظها.","de":"Wiederhole das Gebet, so oft du willst, bis du es auswendig kannst.","en":"Repeat the prayer as often as you like until you know it by heart."},"src":[]},"tashahhud1":{"name":{"ar":"التشهّد الأول","de":"Erster Tashahhud","en":"First Tashahhud"},"say":{"ar":"اجلس متورّكًا واقرأ التشهّد.","de":"Setz dich und sprich den Tashahhud.","en":"Sit and say the Tashahhud."},"note":{"ar":"في التشهد الأول يُستحب أن تبدأ بـ«الحمد لله» وتختم بـ«وتقبّل شفاعته وارفع درجته»، كما في رواية الأحول عن الإمام الصادق (ع). الواجب منه الشهادتان والصلاة على محمد وآله.","de":"Im ersten Tashahhud ist es empfohlen, mit „Al-hamdu lillah“ zu beginnen und mit „wa taqabbal shafa'atahu warfa' darajatah“ zu enden, wie Imam as-Sadiq (a) lehrte. Pflicht sind die zwei Glaubensbezeugungen und der Segen für Muhammad und seine Familie.","en":"In the first Tashahhud it is recommended to begin with “Al-hamdu lillah” and end with “wa taqabbal shafa'atahu warfa' darajatah”, as Imam al-Sadiq (a) taught. Obligatory are the two testimonies and the blessing on Muhammad and his family."},"src":["tashahhud","tashahhud_min"]},"w_niyya":{"name":{"ar":"نيّة الوضوء","de":"Absicht zur Waschung","en":"Intention for wudu"},"say":{"ar":"الوضوء طهارةٌ للصلاة. انوِ بقلبك أن تتوضّأ قربةً إلى الله.","de":"Die Gebetswaschung, Wudu, macht dich rein für das Gebet. Nimm dir im Herzen vor, sie für Allah zu machen.","en":"Wudu makes you pure for prayer. In your heart, intend to do it for Allah."},"note":{"ar":"النيّة في القلب. والواجب: الترتيب (الوجه، ثم اليد اليمنى، ثم اليسرى، ثم مسح الرأس، ثم القدمين) والموالاة بلا فاصل طويل، وأن يكون الماء طاهرًا، والأعضاء بلا حائل يمنع الماء.","de":"Die Absicht ist im Herzen. Pflicht: die Reihenfolge (Gesicht, rechter Arm, linker Arm, Kopf, Füße), ohne lange Pause, reines Wasser, und nichts auf der Haut, das das Wasser abhält.","en":"The intention is in the heart. Obligatory: the order (face, right arm, left arm, head, feet), no long pause, pure water, and nothing on the skin that keeps the water out."},"src":["wudu_bayani"]},"w_water":{"name":{"ar":"عند النظر إلى الماء","de":"Beim Wasser","en":"At the water"},"say":{"ar":"يُستحبّ أن تقول عند الماء ما كان يقوله أمير المؤمنين عليه السلام.","de":"Beim Wasser ist es empfohlen zu sagen, was Imam Ali (a) sagte.","en":"At the water it is recommended to say what Imam Ali (a) said."},"note":{"ar":"","de":"","en":""},"src":["ali_wudu"]},"w_madmada":{"name":{"ar":"المضمضة","de":"Mund ausspülen","en":"Rinsing the mouth"},"say":{"ar":"تمضمض: ضع ماءً في فمك، حرّكه ثم أخرجه.","de":"Spüle deinen Mund: Wasser in den Mund nehmen, bewegen und ausspucken.","en":"Rinse your mouth: take water in, move it around and spit it out."},"note":{"ar":"مستحبة قبل غسل الوجه.","de":"Empfohlen vor dem Waschen des Gesichts.","en":"Recommended before washing the face."},"src":["ali_wudu"]},"w_istinshaq":{"name":{"ar":"الاستنشاق","de":"Nase ausspülen","en":"Rinsing the nose"},"say":{"ar":"استنشق: أدخل قليلًا من الماء في أنفك برفق، ثم أخرجه.","de":"Zieh vorsichtig etwas Wasser in die Nase und puste es wieder aus.","en":"Gently sniff a little water into your nose and blow it out."},"note":{"ar":"مستحب.","de":"Empfohlen.","en":"Recommended."},"src":["ali_wudu"]},"w_face":{"name":{"ar":"غسل الوجه","de":"Gesicht waschen","en":"Washing the face"},"say":{"ar":"اغسل وجهك من منابت شعر الرأس إلى الذقن، من الأعلى إلى الأسفل.","de":"Wasche dein Gesicht vom Haaransatz bis zum Kinn, von oben nach unten.","en":"Wash your face from the hairline to the chin, from top to bottom."},"note":{"ar":"عرض الوجه ما دارت عليه الإصبع الوسطى والإبهام. الغسلة الأولى واجبة، والثانية لا أجر فيها، والثالثة بدعة.","de":"Die Breite ist, was Mittelfinger und Daumen umfassen. Einmal ist Pflicht, ein zweites Mal bringt keinen Lohn, ein drittes Mal ist eine Neuerung (Bid'a).","en":"The width is what the middle finger and thumb span. Once is obligatory, a second time brings no reward, a third time is an innovation (bid'a)."},"src":["face_hadd","wudu_bayani","wudu_once","ali_wudu"]},"w_right":{"name":{"ar":"غسل اليد اليمنى","de":"Rechten Arm waschen","en":"Washing the right arm"},"say":{"ar":"اغسل يدك اليمنى بيدك اليسرى، من المرفق إلى أطراف الأصابع.","de":"Wasche den rechten Arm mit der linken Hand, vom Ellbogen bis zu den Fingerspitzen.","en":"Wash your right arm with your left hand, from the elbow to the fingertips."},"note":{"ar":"من الأعلى إلى الأسفل، ولا تردّ الماء نحو المرفق. ويدخل المرفق في الغسل.","de":"Von oben nach unten, nicht zurück zum Ellbogen. Der Ellbogen wird mitgewaschen.","en":"From top to bottom, not back towards the elbow. The elbow is washed too."},"src":["wudu_zb","wudu_bayani","ali_wudu"]},"w_left":{"name":{"ar":"غسل اليد اليسرى","de":"Linken Arm waschen","en":"Washing the left arm"},"say":{"ar":"والآن اغسل يدك اليسرى بيدك اليمنى، من المرفق إلى أطراف الأصابع.","de":"Jetzt wasche den linken Arm mit der rechten Hand, vom Ellbogen bis zu den Fingerspitzen.","en":"Now wash your left arm with your right hand, from the elbow to the fingertips."},"note":{"ar":"مثل اليمنى تمامًا.","de":"Genau wie rechts.","en":"Exactly like the right."},"src":["wudu_zb","ali_wudu"]},"w_head":{"name":{"ar":"مسح الرأس","de":"Kopf bestreichen (Mash)","en":"Wiping the head"},"say":{"ar":"امسح مقدّم رأسك ببقية البلل في يدك اليمنى، بلا ماءٍ جديد.","de":"Streiche mit der Feuchtigkeit, die noch an deiner rechten Hand ist, über den vorderen Teil des Kopfes. Kein neues Wasser!","en":"Wipe the front of your head with the wetness left on your right hand. No new water!"},"note":{"ar":"يكفي مقدار إصبع على مقدّم الرأس، على الشعر أو البشرة.","de":"Ein Streifen etwa so breit wie ein Finger auf dem vorderen Kopf genügt.","en":"A strip about one finger wide on the front of the head is enough."},"src":["wudu_three","wudu_zb","ali_wudu"]},"w_feet":{"name":{"ar":"مسح القدمين","de":"Füße bestreichen (Mash)","en":"Wiping the feet"},"say":{"ar":"امسح ظاهر قدمك اليمنى بيدك اليمنى، ثم اليسرى بيدك اليسرى، من رؤوس الأصابع إلى الكعبين.","de":"Streiche mit der rechten Hand über den rechten Fußrücken, dann mit der linken Hand über den linken, von den Zehenspitzen bis zu den Knöcheln.","en":"Wipe the top of your right foot with your right hand, then the left foot with your left hand, from the toe tips to the ankles."},"note":{"ar":"ببقية البلل في اليدين بلا ماءٍ جديد، والقدم بلا جورب. والكعب على المشهور قبّة القدم، والأحوط المسح إلى مفصل الساق.","de":"Nur mit der Restfeuchtigkeit der Hände, ohne neues Wasser und ohne Socken. Vorsichtiger: bis zum Fußgelenk streichen.","en":"Only with the wetness left on the hands, no new water and no socks. More cautious: wipe up to the ankle joint."},"src":["wudu_three","wudu_zb","ali_wudu"]},"w_end":{"name":{"ar":"تمّ الوضوء","de":"Wudu fertig","en":"Wudu complete"},"say":{"ar":"أحسنت! أنت الآن على وضوء، وتستطيع أن تصلّي.","de":"Super! Jetzt hast du Wudu und kannst beten.","en":"Great! You now have wudu and can pray."},"note":{"ar":"قال أمير المؤمنين (ع): من توضّأ مثل وضوئي وقال مثل قولي خلق الله من كل قطرة ملكًا يقدّسه ويسبّحه ويكبّره.","de":"Imam Ali (a) sagte: Wer die Waschung macht wie ich und sagt, was ich sage, für den erschafft Allah aus jedem Tropfen einen Engel, der Ihn preist.","en":"Imam Ali (a) said: Whoever does wudu like mine and says what I say, Allah creates from every drop an angel who glorifies Him."},"src":["ali_wudu"]}},"BOOK_TR":{"الكافي":"al-Kafi (al-Kulayni)","من لا يحضره الفقيه":"Man la yahduruhu al-faqih (al-Saduq)","تهذيب الأحكام":"Tahdhib al-ahkam (al-Tusi)","وسائل الشيعة":"Wasa'il al-Shi'a (al-Hurr al-'Amili)"},"SOURCES":{"hammad":{"refs":[["الكافي",3,"311-312",8],["من لا يحضره الفقيه",1,300,915],["تهذيب الأحكام",2,81,301],["وسائل الشيعة",5,459,7077]],"who":{"ar":"صحيحة حماد بن عيسى عن الإمام الصادق (ع)","de":"Hammad ibn 'Isa von Imam as-Sadiq (a), authentisch","en":"Hammad ibn 'Isa from Imam al-Sadiq (a), authentic"},"text":"فقام أبو عبد الله (عليه السلام) مستقبل القبلة منتصبا فأرسل يديه جميعا على فخذيه... وقال بخشوع: الله أكبر... فقال: يا حماد هكذا صل.","sum":{"ar":"الإمام الصادق (ع) قام بنفسه وصلّى ركعتين أمام حماد ليعلّمه الصلاة كاملة، ثم قال: «يا حماد هكذا صلِّ». وهي أساس حركات هذا التطبيق.","de":"Imam as-Sadiq (a) stand selbst auf und betete zwei Rak'as vor Hammad, um ihm das ganze Gebet zu zeigen, und sagte: „O Hammad, so bete!“ Die Bewegungen in dieser App folgen diesem Bericht.","en":"Imam al-Sadiq (a) stood up and prayed two rak'as in front of Hammad to show him the whole prayer, then said: “O Hammad, pray like this!” The movements in this app follow this narration."}},"jamil":{"refs":[["الكافي",3,313,5],["وسائل الشيعة",6,67,7362]],"who":{"ar":"جميل بن درّاج عن الإمام الصادق (ع)","de":"Jamil von Imam as-Sadiq (a)","en":"Jamil from Imam al-Sadiq (a)"},"text":"فقل أنت: الحمد لله رب العالمين، ولا تقل آمين.","sum":{"ar":"بعد الفاتحة قل: الحمد لله ربّ العالمين، ولا تقل «آمين».","de":"Nach der Fatiha sag: Alhamdu lillahi rabbil-'alamin – und nicht „Amin“.","en":"After al-Fatiha say: Alhamdu lillahi rabbil-'alamin – and do not say “Amin”."}},"safwan":{"refs":[["وسائل الشيعة",6,57,7336],["وسائل الشيعة",6,74,7384]],"who":{"ar":"صفوان الجمّال عن صلاة الإمام الصادق (ع)","de":"Safwan über das Gebet von Imam as-Sadiq (a)","en":"Safwan on the prayer of Imam al-Sadiq (a)"},"text":"فإذا كانت صلاة لا يجهر فيها بالقراءة جهر ببسم الله الرحمن الرحيم وأخفى ما سوى ذلك.","sum":{"ar":"كان الإمام يقرأ البسملة في الفاتحة والسورة، ويجهر بها حتى في الصلاة الإخفاتية.","de":"Der Imam las die Basmala bei der Fatiha und der Sure und sprach sie laut, auch in den leisen Gebeten.","en":"The Imam recited the Basmala with al-Fatiha and the surah, and said it aloud even in the quiet prayers."}},"kadhalik":{"refs":[["وسائل الشيعة",6,71,7374],["وسائل الشيعة",6,70,7373]],"who":{"ar":"عن الإمامين الباقر والرضا (ع)","de":"von Imam al-Baqir und Imam ar-Rida (a)","en":"from Imam al-Baqir and Imam al-Rida (a)"},"text":"كان يقرأ قل هو الله أحد فإذا فرغ منها قال: كذلك الله ربي.","sum":{"ar":"كان الإمام الباقر (ع) إذا فرغ من سورة الإخلاص قال: كذلك الله ربي.","de":"Imam al-Baqir (a) sagte nach der Sure al-Ikhlas: Kadhalikallahu rabbi.","en":"Imam al-Baqir (a) said after Surah al-Ikhlas: Kadhalikallahu rabbi."}},"qunut_place":{"refs":[["الكافي",3,340,7],["وسائل الشيعة",6,266,7923]],"who":{"ar":"زرارة عن الإمام الباقر (ع)","de":"Zurara von Imam al-Baqir (a)","en":"Zurara from Imam al-Baqir (a)"},"text":"القنوت في كل صلاة في الركعة الثانية قبل الركوع.","sum":{"ar":"القنوت في كل صلاة في الركعة الثانية قبل الركوع.","de":"Der Qunut ist in jedem Gebet in der zweiten Rak'a vor der Verbeugung.","en":"The Qunut is in every prayer in the second rak'a before bowing."}},"qunut_saad":{"refs":[["وسائل الشيعة",6,274,7949]],"who":{"ar":"سعد بن أبي خلف عن الإمام الصادق (ع)","de":"Sa'd ibn Abi Khalaf von Imam as-Sadiq (a)","en":"Sa'd ibn Abi Khalaf from Imam al-Sadiq (a)"},"text":"يجزيك في القنوت: اللهم اغفر لنا وارحمنا وعافنا واعف عنا في الدنيا والآخرة إنك على كل شيء قدير.","sum":{"ar":"هذا هو دعاء القنوت «المأثور» في التطبيق.","de":"Das ist das überlieferte Qunut-Gebet in dieser App.","en":"This is the narrated Qunut supplication used in this app."}},"qunut_any":{"refs":[["وسائل الشيعة",6,277,7956],["وسائل الشيعة",6,278,7959]],"who":{"ar":"إسماعيل بن الفضل والحلبي عن الإمام الصادق (ع)","de":"Isma'il ibn al-Fadl und al-Halabi von Imam as-Sadiq (a)","en":"Isma'il ibn al-Fadl and al-Halabi from Imam al-Sadiq (a)"},"text":"ما قضى الله على لسانك ولا أعلم فيه شيئا موقتا. — أثن على ربك وصل على نبيك واستغفر لذنبك.","sum":{"ar":"في القنوت ادعُ بما يجري على لسانك: أثنِ على ربك، وصلِّ على نبيك، واستغفر لذنبك. لذلك يصحّ «ربنا آتنا» القصير.","de":"Im Qunut darfst du bitten, was dir auf die Zunge kommt: Allah loben, den Propheten segnen, um Vergebung bitten. Darum ist auch das kurze „Rabbana atina“ richtig.","en":"In the Qunut you may say whatever comes to your tongue: praise your Lord, bless your Prophet, ask forgiveness. So the short “Rabbana atina” is fine too."}},"qunut_faraj":{"refs":[["من لا يحضره الفقيه",1,490,1409]],"who":{"ar":"معروف بن خربوذ عن الإمامين الباقر أو الصادق (ع)","de":"Ma'ruf ibn Kharrabudh von Imam al-Baqir oder as-Sadiq (a)","en":"Ma'ruf ibn Kharrabudh from Imam al-Baqir or al-Sadiq (a)"},"text":"قل في قنوت الوتر: لا إله إلا الله الحليم الكريم، لا إله إلا الله العلي العظيم...","sum":{"ar":"كلمات الفرج رُويت في قنوت صلاة الوتر، ويجوز الدعاء بها في كل قنوت.","de":"Die Worte der Erleichterung (Kalimat al-Faraj) sind für den Qunut des Witr-Gebets überliefert; man darf sie in jedem Qunut sagen.","en":"The Words of Relief (Kalimat al-Faraj) are narrated for the Qunut of the Witr prayer; they may be said in any Qunut."}},"tasbih_zurara":{"refs":[["وسائل الشيعة",6,109,7471]],"who":{"ar":"زرارة عن الإمام الباقر (ع)","de":"Zurara von Imam al-Baqir (a)","en":"Zurara from Imam al-Baqir (a)"},"text":"ما يجزئ من القول في الركعتين الأخيرتين؟ قال: أن تقول: سبحان الله والحمد لله ولا إله إلا الله والله أكبر وتكبر وتركع.","sum":{"ar":"يجزي في الركعتين الأخيرتين: سبحان الله والحمد لله ولا إله إلا الله والله أكبر.","de":"In den letzten zwei Rak'as genügt: Subhanallah, wal-hamdu lillah, wa la ilaha illallah, wallahu akbar.","en":"In the last two rak'as it is enough to say: Subhanallah, wal-hamdu lillah, wa la ilaha illallah, wallahu akbar."}},"tasbih_rida":{"refs":[["وسائل الشيعة",6,110,7474]],"who":{"ar":"رجاء بن أبي الضحّاك عن الإمام الرضا (ع)","de":"Raja' ibn Abi al-Dahhak über Imam ar-Rida (a)","en":"Raja' ibn Abi al-Dahhak on Imam al-Rida (a)"},"text":"فكان يسبح في الأخراوين يقول: سبحان الله والحمد لله ولا إله إلا الله والله أكبر ثلاث مرات ثم يركع.","sum":{"ar":"كان الإمام الرضا (ع) يقولها ثلاث مرات ثم يركع.","de":"Imam ar-Rida (a) sagte sie dreimal und verbeugte sich dann.","en":"Imam al-Rida (a) said it three times and then bowed."}},"sujud_earth":{"refs":[["وسائل الشيعة",5,343,6740]],"who":{"ar":"هشام بن الحكم عن الإمام الصادق (ع)","de":"Hisham ibn al-Hakam von Imam as-Sadiq (a)","en":"Hisham ibn al-Hakam from Imam al-Sadiq (a)"},"text":"السجود لا يجوز إلا على الأرض أو على ما أنبتت الأرض إلا ما أكل أو لبس... لأن السجود خضوع لله عز وجل.","sum":{"ar":"السجود على الأرض أو ما أنبتت غير المأكول والملبوس، لأن السجود خضوعٌ لله.","de":"Man wirft sich nur auf Erde oder Pflanzliches nieder, das man nicht isst oder trägt, denn die Sajda ist Demut vor Allah.","en":"Prostration is only on earth or plants that are not eaten or worn, because prostration is humility before Allah."}},"turba":{"refs":[["وسائل الشيعة",5,366,6806]],"who":{"ar":"عن الإمام الصادق (ع)","de":"von Imam as-Sadiq (a)","en":"from Imam al-Sadiq (a)"},"text":"السجود على طين قبر الحسين (عليه السلام) ينور إلى الأرضين السبعة.","sum":{"ar":"فضل السجود على تربة الإمام الحسين (ع).","de":"Der besondere Wert der Sajda auf Erde vom Grab Imam Husains (a).","en":"The special merit of prostrating on soil from the grave of Imam Husayn (a)."}},"bihawl":{"refs":[["وسائل الشيعة",5,465,7085]],"who":{"ar":"عن الإمام الصادق (ع) في صفة صلاة أمير المؤمنين (ع)","de":"von Imam as-Sadiq (a) über das Gebet von Imam Ali (a)","en":"from Imam al-Sadiq (a) on how Imam Ali (a) prayed"},"text":"فرفعت رأسك من السجود فاستتم جالسا حتى ترجع مفاصلك، فإذا نهضت فقل: بحول الله وقوته أقوم وأقعد، فإن عليا (عليه السلام) هكذا كان يفعل.","sum":{"ar":"اجلس بعد السجدة الثانية حتى تطمئن، وإذا نهضت فقل: بحول الله وقوته أقوم وأقعد؛ هكذا كان يفعل أمير المؤمنين (ع).","de":"Setz dich nach der zweiten Sajda ganz ruhig hin; beim Aufstehen sag: Bihawlillahi wa quwwatihi aqumu wa aq'ud. So machte es Imam Ali (a).","en":"Sit still after the second Sajda; when you rise say: Bihawlillahi wa quwwatihi aqumu wa aq'ud. This is how Imam Ali (a) did it."}},"tashahhud":{"refs":[["وسائل الشيعة",6,393,8264]],"who":{"ar":"عبد الملك الأحول عن الإمام الصادق (ع)","de":"'Abd al-Malik al-Ahwal von Imam as-Sadiq (a)","en":"'Abd al-Malik al-Ahwal from Imam al-Sadiq (a)"},"text":"التشهد في الركعتين الأولتين: الحمد لله، أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدا عبده ورسوله، اللهم صل على محمد وآل محمد...","sum":{"ar":"صيغة التشهد كما في التطبيق.","de":"Der Wortlaut des Tashahhud wie in der App.","en":"The wording of the Tashahhud as used in the app."}},"tashahhud_min":{"refs":[["وسائل الشيعة",6,398,8277]],"who":{"ar":"سورة بن كليب عن الإمام الباقر (ع)","de":"Sawra ibn Kulayb von Imam al-Baqir (a)","en":"Sawra ibn Kulayb from Imam al-Baqir (a)"},"text":"سألت أبا جعفر (عليه السلام) عن أدنى ما يجزئ من التشهد، قال: الشهادتان.","sum":{"ar":"أقلّ ما يجزي في التشهد الشهادتان.","de":"Das Mindeste im Tashahhud sind die zwei Glaubensbezeugungen.","en":"The least that suffices in the Tashahhud is the two testimonies."}},"salam":{"refs":[["وسائل الشيعة",6,426,8346]],"who":{"ar":"الحلبي عن الإمام الصادق (ع)","de":"al-Halabi von Imam as-Sadiq (a)","en":"al-Halabi from Imam al-Sadiq (a)"},"text":"كل ما ذكرت الله عز وجل به والنبي (صلى الله عليه وآله) فهو من الصلاة، وإن قلت: السلام علينا وعلى عباد الله الصالحين فقد انصرفت.","sum":{"ar":"بالتسليم تخرج من الصلاة.","de":"Mit dem Friedensgruß ist das Gebet beendet.","en":"With the greeting of peace the prayer is finished."}},"takbir3":{"refs":[["وسائل الشيعة",6,452,8420]],"who":{"ar":"المفضّل بن عمر عن الإمام الصادق (ع)، علل الشرائع","de":"al-Mufaddal ibn 'Umar von Imam as-Sadiq (a), 'Ilal al-shara'i'","en":"al-Mufaddal ibn 'Umar from Imam al-Sadiq (a), 'Ilal al-shara'i'"},"text":"لأي علة يكبر المصلي بعد التسليم ثلاثا يرفع بها يديه؟ فقال: لأن النبي (صلى الله عليه وآله) لما فتح مكة صلى بأصحابه الظهر... فلما سلم رفع يديه وكبر ثلاثا.","sum":{"ar":"النبي (ص) لما فتح مكة صلّى، فلما سلّم رفع يديه وكبّر ثلاثًا.","de":"Als der Prophet (s) Mekka befreite, betete er, und nach dem Friedensgruß hob er die Hände und sagte dreimal Allahu akbar.","en":"When the Prophet (s) entered Mecca, he prayed, and after the greeting of peace he raised his hands and said Allahu akbar three times."}},"zahra_count":{"refs":[["وسائل الشيعة",6,445,8399]],"who":{"ar":"أبو بصير عن الإمام الصادق (ع)","de":"Abu Basir von Imam as-Sadiq (a)","en":"Abu Basir from Imam al-Sadiq (a)"},"text":"في تسبيح فاطمة (عليها السلام): تبدأ بالتكبير أربعا وثلاثين، ثم التحميد ثلاثا وثلاثين، ثم التسبيح ثلاثا وثلاثين.","sum":{"ar":"الترتيب والعدد: ٣٤ تكبيرة، ٣٣ تحميدة، ٣٣ تسبيحة.","de":"Reihenfolge und Zahl: 34 Takbir, 33 Tahmid, 33 Tasbih.","en":"Order and number: 34 Takbir, 33 Tahmid, 33 Tasbih."}},"zahra_kids":{"refs":[["الكافي",3,343,13],["وسائل الشيعة",6,441,8391]],"who":{"ar":"أبو هارون المكفوف عن الإمام الصادق (ع)","de":"Abu Harun al-Makfuf von Imam as-Sadiq (a)","en":"Abu Harun al-Makfuf from Imam al-Sadiq (a)"},"text":"يا أبا هارون إنا نأمر صبياننا بتسبيح فاطمة (عليها السلام) كما نأمرهم بالصلاة، فالزمه فإنه لم يلزمه عبد فشقي.","sum":{"ar":"أهل البيت (ع) كانوا يعلّمون أطفالهم تسبيح الزهراء كما يعلّمونهم الصلاة.","de":"Die Ahl al-Bait (a) lehrten ihre Kinder den Tasbih der Zahra, so wie sie ihnen das Gebet lehrten.","en":"The Ahl al-Bayt (a) taught their children the Tasbih of al-Zahra just as they taught them to pray."}},"iqama":{"refs":[["وسائل الشيعة",5,416,6969],["وسائل الشيعة",5,416,6970]],"who":{"ar":"عن الإمام الصادق (ع) في حكاية الأذان والإقامة","de":"von Imam as-Sadiq (a), wie Adhan und Iqama lauten","en":"from Imam al-Sadiq (a), the words of the Adhan and Iqama"},"text":"والإقامة مثلها، إلا أن فيها: قد قامت الصلاة، قد قامت الصلاة، بين حي على خير العمل، حي على خير العمل، وبين الله أكبر.","sum":{"ar":"في الإقامة «حيّ على خير العمل»، ثم «قد قامت الصلاة» مرتين. وصورة الإقامة في التطبيق على المشهور في الرسائل العملية.","de":"In der Iqama kommt „Hayya 'ala khayril-'amal“, danach zweimal „Qad qamatis-salah“. Die Form in der App folgt den gängigen Rechtshandbüchern.","en":"The Iqama contains “Hayya 'ala khayril-'amal”, then “Qad qamatis-salah” twice. The form in the app follows the common law manuals."}},"salawat_ruku":{"refs":[["وسائل الشيعة",6,326,8099]],"who":{"ar":"أبو حمزة عن الإمام الباقر (ع)","de":"Abu Hamza von Imam al-Baqir (a)","en":"Abu Hamza from Imam al-Baqir (a)"},"text":"من قال في ركوعه وسجوده وقيامه: صلى الله على محمد وآله...","sum":{"ar":"الصلاة على محمد وآله في الركوع والسجود مستحبة ولها ثواب عظيم.","de":"Der Segen für Muhammad und seine Familie in Verbeugung und Niederwerfung ist empfohlen und sehr belohnt.","en":"Blessings on Muhammad and his family in bowing and prostration are recommended and greatly rewarded."}},"qadr_ikhlas":{"refs":[["وسائل الشيعة",6,79,7397]],"who":{"ar":"عن صلاة الإمام الرضا (ع) في طريقه إلى خراسان","de":"über das Gebet von Imam ar-Rida (a) auf dem Weg nach Khorasan","en":"on the prayer of Imam al-Rida (a) on his way to Khorasan"},"text":"كان يقرأ في الصلوات في اليوم والليلة في الركعة الأولى الحمد وإنا أنزلناه، وفي الثانية الحمد وقل هو الله أحد.","sum":{"ar":"لذلك سورة القدر في الأولى والإخلاص في الثانية هي الاختيار الافتراضي في التطبيق.","de":"Darum sind al-Qadr in der ersten und al-Ikhlas in der zweiten Rak'a die Voreinstellung der App.","en":"That is why al-Qadr in the first and al-Ikhlas in the second rak'a are the app's default."}},"wudu_bayani":{"refs":[["وسائل الشيعة",1,387,1021]],"who":{"ar":"زرارة عن الإمام الباقر (ع): وضوء رسول الله (ص)","de":"Zurara von Imam al-Baqir (a): die Waschung des Propheten (s)","en":"Zurara from Imam al-Baqir (a): the wudu of the Prophet (s)"},"text":"ألا أحكي لكم وضوء رسول الله (صلى الله عليه وآله)؟ ... ثم غرف ملأها ماء فوضعها على جبهته، ثم قال: بسم الله، وسدله على أطراف لحيته... ومسح مقدم رأسه وظهر قدميه ببلة يساره وبقية بلة يمناه.","sum":{"ar":"الإمام الباقر (ع) توضّأ أمام أصحابه ليريهم وضوء النبي (ص): غرفة للوجه تبدأ من الجبهة نزولًا، وغرفة لكل يد من المرفق، ثم مسح مقدّم الرأس وظاهر القدمين ببقية البلل.","de":"Imam al-Baqir (a) machte die Waschung vor seinen Gefährten, um ihnen die Waschung des Propheten (s) zu zeigen: eine Handvoll Wasser für das Gesicht von der Stirn nach unten, eine für jeden Arm ab dem Ellbogen, dann Kopf und Fußrücken mit der Restfeuchtigkeit bestrichen.","en":"Imam al-Baqir (a) did wudu in front of his companions to show them the Prophet's (s) wudu: one handful for the face from the forehead downwards, one for each arm from the elbow, then wiping the front of the head and the tops of the feet with the remaining wetness."}},"wudu_zb":{"refs":[["وسائل الشيعة",1,388,1022]],"who":{"ar":"زرارة وبكير عن الإمام الباقر (ع)","de":"Zurara und Bukayr von Imam al-Baqir (a)","en":"Zurara and Bukayr from Imam al-Baqir (a)"},"text":"فغسل بها ذراعه من المرفق إلى الكف لا يردها إلى المرفق... ثم مسح رأسه وقدميه ببلل كفه، لم يحدث لهما ماء جديدا.","sum":{"ar":"غسل اليد من المرفق إلى الكف دون ردّ الماء، والمسح ببلل الكف بلا ماء جديد.","de":"Den Arm vom Ellbogen zur Hand waschen, ohne zurück; Kopf und Füße mit der Feuchtigkeit der Hand bestreichen, ohne neues Wasser.","en":"Wash the arm from the elbow to the hand without going back; wipe head and feet with the hand's wetness, without new water."}},"face_hadd":{"refs":[["من لا يحضره الفقيه",1,44,88],["وسائل الشيعة",1,403,1048]],"who":{"ar":"زرارة عن الإمام الباقر (ع)","de":"Zurara von Imam al-Baqir (a)","en":"Zurara from Imam al-Baqir (a)"},"text":"ما دارت عليه الوسطى والإبهام من قصاص شعر الرأس إلى الذقن.","sum":{"ar":"حدّ الوجه في الوضوء.","de":"Die Grenze des Gesichts bei der Waschung.","en":"The limits of the face in wudu."}},"wudu_three":{"refs":[["وسائل الشيعة",1,436,1142]],"who":{"ar":"زرارة عن الإمام الباقر (ع)","de":"Zurara von Imam al-Baqir (a)","en":"Zurara from Imam al-Baqir (a)"},"text":"إن الله وتر يحب الوتر، فقد يجزيك من الوضوء ثلاث غرفات: واحدة للوجه، واثنتان للذراعين، وتمسح ببلة يمناك ناصيتك، وما بقي من بلة يمناك ظهر قدمك اليمنى، وتمسح ببلة يسراك ظهر قدمك اليسرى.","sum":{"ar":"يكفي الوضوء بثلاث غرفات، ويُمسح مقدّم الرأس والقدم اليمنى ببلل اليمنى، واليسرى ببلل اليسرى.","de":"Drei Handvoll Wasser genügen; Kopf und rechter Fuß mit der rechten Hand, linker Fuß mit der linken.","en":"Three handfuls are enough; head and right foot with the right hand, left foot with the left."}},"wudu_once":{"refs":[["وسائل الشيعة",1,436,1143]],"who":{"ar":"عن الإمام الصادق (ع)","de":"von Imam as-Sadiq (a)","en":"from Imam al-Sadiq (a)"},"text":"الوضوء واحدة فرض، واثنتان لا يؤجر، والثالث بدعة.","sum":{"ar":"غسل كل عضو مرة واحدة هو الفرض.","de":"Jedes Körperteil einmal zu waschen ist die Pflicht.","en":"Washing each part once is the obligation."}},"ali_wudu":{"refs":[["من لا يحضره الفقيه",1,41,84],["وسائل الشيعة",1,401,1046]],"who":{"ar":"عن الإمام الصادق (ع) في صفة وضوء أمير المؤمنين (ع)","de":"von Imam as-Sadiq (a) über die Waschung von Imam Ali (a)","en":"from Imam al-Sadiq (a) on the wudu of Imam Ali (a)"},"text":"يا محمد، من توضأ مثل وضوئي وقال مثل قولي، خلق الله تبارك وتعالى من كل قطرة ملكا يقدسه ويسبحه ويكبره.","sum":{"ar":"توضّأ أمير المؤمنين (ع) أمام ابنه محمد بن الحنفية، ودعا عند كل عضو بهذه الأدعية.","de":"Imam Ali (a) machte die Waschung vor seinem Sohn Muhammad ibn al-Hanafiyya und sprach bei jedem Körperteil diese Bittgebete.","en":"Imam Ali (a) did wudu in front of his son Muhammad ibn al-Hanafiyya and said these supplications at each step."}}},"HAMMAD":{"ref":"الكافي ٣/٣١١–٣١٢ ح٨","ar":"عن حماد بن عيسى قال: قال لي أبو عبد الله (عليه السلام) يوما: يا حماد تحسن أن تصلي؟ قال: فقلت: يا سيدي أنا أحفظ كتاب حريز في الصلاة، فقال: لا عليك يا حماد، قم فصل. قال: فقمت بين يديه متوجها إلى القبلة فاستفتحت الصلاة فركعت وسجدت، فقال: يا حماد لا تحسن أن تصلي، ما أقبح بالرجل منكم يأتي عليه ستون سنة أو سبعون سنة فلا يقيم صلاة واحدة بحدودها تامة. قال حماد: فأصابني في نفسي الذل، فقلت: جعلت فداك فعلمني الصلاة. فقام أبو عبد الله (عليه السلام) مستقبل القبلة منتصبا، فأرسل يديه جميعا على فخذيه، قد ضم أصابعه، وقرب بين قدميه حتى كان بينهما قدر ثلاث أصابع منفرجات، واستقبل بأصابع رجليه جميعا القبلة لم يحرفهما عن القبلة، وقال بخشوع: الله أكبر. ثم قرأ الحمد بترتيل وقل هو الله أحد، ثم صبر هنية بقدر ما يتنفس وهو قائم، ثم رفع يديه حيال وجهه وقال: الله أكبر، وهو قائم. ثم ركع وملأ كفيه من ركبتيه منفرجات، ورد ركبتيه إلى خلفه حتى استوى ظهره، حتى لو صب عليه قطرة من ماء أو دهن لم تزل لاستواء ظهره، ومد عنقه وغمض عينيه، ثم سبح ثلاثا بترتيل فقال: سبحان ربي العظيم وبحمده. ثم استوى قائما، فلما استمكن من القيام قال: سمع الله لمن حمده. ثم كبر وهو قائم ورفع يديه حيال وجهه، ثم سجد وبسط كفيه مضمومتي الأصابع بين يدي ركبتيه حيال وجهه فقال: سبحان ربي الأعلى وبحمده، ثلاث مرات، ولم يضع شيئا من جسده على شيء منه، وسجد على ثمانية أعظم: الكفين والركبتين وأنامل إبهامي الرجلين والجبهة والأنف، وقال: سبعة منها فرض يسجد عليها، وهي التي ذكرها الله في كتابه فقال: ﴿وأن المساجد لله فلا تدعوا مع الله أحدا﴾، وهي الجبهة والكفان والركبتان والإبهامان، ووضع الأنف على الأرض سنة. ثم رفع رأسه من السجود، فلما استوى جالسا قال: الله أكبر. ثم قعد على فخذه الأيسر وقد وضع ظاهر قدمه الأيمن على بطن قدمه الأيسر، وقال: أستغفر الله ربي وأتوب إليه. ثم كبر وهو جالس وسجد السجدة الثانية، وقال كما قال في الأولى، ولم يضع شيئا من بدنه على شيء منه في ركوع ولا سجود، وكان مجنحا ولم يضع ذراعيه على الأرض. فصلى ركعتين على هذا، ويداه مضمومتا الأصابع وهو جالس في التشهد، فلما فرغ من التشهد سلم، فقال: يا حماد هكذا صل.","de":"Hammad ibn 'Isa berichtet: Imam as-Sadiq (a) fragte mich eines Tages: „Hammad, kannst du richtig beten?“ Ich sagte: „Mein Herr, ich kenne das Gebetsbuch von Hariz auswendig.“ Er sagte: „Macht nichts – steh auf und bete.“ Ich stellte mich vor ihn Richtung Qibla, begann, verbeugte mich und warf mich nieder. Er sagte: „Hammad, du betest nicht richtig. Wie schade, wenn ein Mann sechzig oder siebzig Jahre alt wird und nicht ein einziges Gebet vollständig verrichtet!“ Ich schämte mich und sagte: „Lehre mich das Gebet.“ Da stand der Imam aufrecht Richtung Qibla, ließ beide Hände auf den Oberschenkeln ruhen, die Finger geschlossen, die Füße nah beieinander (drei Finger Abstand), alle Zehen zur Qibla. Demütig sagte er: „Allahu akbar“. Dann las er ruhig die Fatiha und „Qul huwallahu ahad“, wartete einen Atemzug lang, hob die Hände vor das Gesicht und sagte: „Allahu akbar“. Dann verbeugte er sich, die Hände fest auf den Knien, der Rücken so gerade, dass ein Wassertropfen nicht heruntergelaufen wäre, den Hals gestreckt, die Augen geschlossen, und sagte dreimal ruhig: „Subhana rabbiyal-'azimi wa bihamdih“. Dann stand er gerade auf und sagte: „Sami'allahu liman hamidah“. Dann sagte er im Stehen „Allahu akbar“ mit erhobenen Händen und warf sich nieder: die Handflächen mit geschlossenen Fingern vor den Knien, auf Höhe des Gesichts, und sagte dreimal: „Subhana rabbiyal-a'la wa bihamdih“. Kein Körperteil lag auf einem anderen. Er warf sich auf acht Teile nieder: beide Handflächen, beide Knie, die Spitzen der großen Zehen, Stirn und Nase. Er sagte: „Sieben davon sind Pflicht – die, die Allah im Koran nennt: ‚Die Gebetsstätten gehören Allah‘ – Stirn, Handflächen, Knie und große Zehen. Die Nase auf den Boden zu legen ist Sunna.“ Dann hob er den Kopf, setzte sich und sagte „Allahu akbar“. Er saß auf dem linken Oberschenkel, den rechten Fußrücken auf der linken Fußsohle, und sagte: „Astaghfirullaha rabbi wa atubu ilayh“. Dann sagte er im Sitzen „Allahu akbar“ und warf sich ein zweites Mal nieder und sagte dasselbe. Die Ellbogen hielt er vom Körper und vom Boden weg. So betete er zwei Rak'as, die Finger geschlossen auch beim Tashahhud. Nach dem Tashahhud sprach er den Friedensgruß und sagte: „Hammad, so bete!“","en":"Hammad ibn 'Isa reports: Imam al-Sadiq (a) asked me one day: “Hammad, can you pray well?” I said: “My master, I know the prayer book of Hariz by heart.” He said: “Never mind – stand up and pray.” I stood before him facing the Qibla, began, bowed and prostrated. He said: “Hammad, you do not pray well. How sad that a man reaches sixty or seventy years and does not perform a single prayer completely!” I felt ashamed and said: “Teach me the prayer.” So the Imam stood upright facing the Qibla, let both hands rest on his thighs with the fingers together, his feet close (three fingers apart), all toes facing the Qibla. Humbly he said: “Allahu akbar”. Then he recited al-Fatiha calmly and “Qul huwallahu ahad”, paused for one breath, raised his hands to his face and said: “Allahu akbar”. Then he bowed, his palms filled with his knees, his back so flat that a drop of water would not have run off, neck stretched, eyes closed, and said three times calmly: “Subhana rabbiyal-'azimi wa bihamdih”. Then he stood up straight and said: “Sami'allahu liman hamidah”. Then, standing, he said “Allahu akbar” with raised hands and prostrated: palms with fingers together in front of his knees, at the level of his face, and said three times: “Subhana rabbiyal-a'la wa bihamdih”. No part of his body rested on another. He prostrated on eight parts: both palms, both knees, the tips of the big toes, forehead and nose. He said: “Seven of them are obligatory – those Allah mentions in the Quran: ‘The places of prostration belong to Allah’ – forehead, palms, knees and big toes. Putting the nose on the ground is Sunna.” Then he raised his head, sat up and said “Allahu akbar”. He sat on his left thigh with the top of his right foot on the sole of his left, and said: “Astaghfirullaha rabbi wa atubu ilayh”. Then, sitting, he said “Allahu akbar” and prostrated a second time, saying the same. He kept his elbows away from his body and off the floor. He prayed two rak'as like this, fingers together also in the Tashahhud. After the Tashahhud he said the greeting of peace and said: “Hammad, pray like this!”"}}};
+const SILENT="data:audio/mpeg;base64,SUQzBAAAAAAtTVRTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMABHRU9CAAAtKgAAA2FwcGxpY2F0aW9uL2MycGEAYzJwYQBjMnBhIG1hbmlmZXN0IHN0b3JlAAAAFn9qdW1iAAAAHmp1bWRjMnBhABEAEIAAAKoAOJtxA2MycGEAAAAWWWp1bWIAAABHanVtZGMybWEAEQAQgAAAqgA4m3EDdXJuOmMycGE6OWI5ZTIwYzItYzUyZC00MmEzLThmYWMtOTlmYjMxZTMyZmYzAAAAA5RqdW1iAAAAKWp1bWRjMmFzABEAEIAAAKoAOJtxA2MycGEuYXNzZXJ0aW9ucwAAAAC5anVtYgAAAERqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmluZ3JlZGllbnQudjMAAAAAGGMyc2iMvyAYeeBwx6pfBwutPJikAAAAbWNib3KjaWRjOmZvcm1hdGphdWRpby9tcGVnamluc3RhbmNlSUR4LHhtcDppaWQ6YTFmZTQxY2MtOTM1My00ZTAzLWE1ZmUtYTFhMTFiOGVhMDE5bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaFldo4pQb2w4+2JEMHvnpaUAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIDPBv08XzZb4/j/BQITc0OE7kwDLX3QoAsNcOg7LUHpZpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gDDs26h7nk5GkWeQ5dbuHIAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggNf4EC/0vf9kRrzU9jTdtMQLwDFikyhuZPPSS57qWgK1kbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYWGZsZW5ndGgZFn8AAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo5YjllMjBjMi1jNTJkLTQyYTMtOGZhYy05OWZiMzFlMzJmZjMvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo1MjAxMDY0OS1lZWZmLTQ3NmMtOWFkNS02NWUyOGVhYzQwZDVyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggM8G/TxfNlvj+P8FAhNzQ4TuTAMtfdCgCw1w6DstQelmiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIBZOpLSFBLC+a6nc6YXp5yKHukB3yViLq+F5kzs+2HUUomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIPaNLk0P8ZxrGUJQVeazGvIFD5yUfQYQ1cVPivKOtgEwdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEDzNBF6Zvy5OzPf6k1XpwPPY9CuByXLrE28DZ46diQL/6hMw7qpod9YPFUKcH4p5HyhapuXSsUT02DsiqCLE1rF//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==";
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const SVGNS='http://www.w3.org/2000/svg';
+const X=DATA.texts;
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const url=p=>(window.EMBED&&EMBED[p])||p;
+
+/* ---------- interface texts ---------- */
+const U={
+  sub:{ar:'تعلّم الصلاة على نهج أهل البيت عليهم السلام — كل كلمة مسموعة',de:'Lerne das Gebet nach der Lehre der Ahl al-Bait (a) – jedes Wort zum Hören',en:'Learn the prayer as taught by the Ahl al-Bayt (a) – every word read aloud'},
+  start:{ar:'▶ ابدأ الصلاة',de:'▶ Gebet starten',en:'▶ Start prayer'},
+  pause:{ar:'❚❚ إيقاف مؤقت',de:'❚❚ Pause',en:'❚❚ Pause'},
+  resume:{ar:'▶ متابعة',de:'▶ Weiter',en:'▶ Continue'},
+  prev:{ar:'الخطوة السابقة',de:'Vorheriger Schritt',en:'Previous step'},
+  next:{ar:'الخطوة التالية',de:'Nächster Schritt',en:'Next step'},
+  slow:{ar:'بطيء',de:'Langsam',en:'Slow'},normal:{ar:'عادي',de:'Normal',en:'Normal'},fast:{ar:'أسرع',de:'Schneller',en:'Faster'},
+  guide:{ar:'شرح صوتي',de:'Sprachführung',en:'Spoken guide'},
+  repeat:{ar:'ردّد بعده',de:'Nachsprechen',en:'Repeat after'},
+  stepmode:{ar:'خطوة بخطوة',de:'Schritt für Schritt',en:'Step by step'},
+  showtl:{ar:'النطق باللاتيني',de:'Umschrift',en:'Transliteration'},
+  showmn:{ar:'المعنى',de:'Bedeutung',en:'Meaning'},
+  yourturn:{ar:'دورك! ردّد',de:'Jetzt du!',en:'Your turn!'},
+  welcome:{ar:'مرحبًا',de:'Willkommen',en:'Welcome'},
+  hello:{ar:'اختر الصلاة من الأعلى ثم اضغط «ابدأ الصلاة». ستتحرك الشخصية وتقرأ كل شيء بصوت مرتفع لتتعلّم.',de:'Wähle oben ein Gebet und tippe auf „Gebet starten“. Die Figur bewegt sich und liest alles laut vor, damit du es lernst.',en:'Choose a prayer above and tap “Start prayer”. The character moves and reads everything aloud so you can learn it.'},
+  map:{ar:'خريطة الصلاة',de:'Gebetsplan',en:'Prayer map'},
+  settings:{ar:'الإعدادات',de:'Einstellungen',en:'Settings'},
+  pkids:{ar:'صلاة قصيرة للأطفال',de:'Kurz für Kinder',en:'Short for kids'},
+  pfull:{ar:'صلاة كاملة بالمستحبات',de:'Vollständig mit Empfohlenem',en:'Complete with recommended acts'},
+  who:{ar:'الشخصية',de:'Figur',en:'Character'},
+  boy:{ar:'ولد (صوت رجل)',de:'Junge (Männerstimme)',en:'Boy (male voice)'},
+  girl:{ar:'بنت (صوت امرأة)',de:'Mädchen (Frauenstimme)',en:'Girl (female voice)'},
+  reciter:{ar:'القرآن بصوت القارئ',de:'Koran-Rezitator',en:'Quran reciter'},
+  husary:{ar:'محمود خليل الحصري (للتعليم)',de:'Mahmud Khalil al-Husari (zum Lernen)',en:'Mahmoud Khalil al-Husary (for learning)'},
+  basit:{ar:'عبد الباسط عبد الصمد',de:'Abdul Basit Abdus-Samad',en:'Abdul Basit Abdus-Samad'},
+  parhizgar:{ar:'شهريار پرهيزگار',de:'Shahriar Parhizgar',en:'Shahriar Parhizgar'},
+  s1:{ar:'سورة الركعة الأولى',de:'Sure in der 1. Rak\'a',en:'Surah in rak\'a 1'},
+  s2:{ar:'سورة الركعة الثانية',de:'Sure in der 2. Rak\'a',en:'Surah in rak\'a 2'},
+  ayat:{ar:'آيات',de:'Verse',en:'verses'},
+  qunut:{ar:'دعاء القنوت',de:'Qunut-Bittgebet',en:'Qunut supplication'},
+  qunut_mathur:{ar:'المأثور: اللهم اغفر لنا…',de:'Überliefert: Allahummaghfir lana…',en:'Narrated: Allahummaghfir lana…'},
+  qunut_short:{ar:'قصير: ربّنا آتنا…',de:'Kurz: Rabbana atina…',en:'Short: Rabbana atina…'},
+  qunut_faraj:{ar:'كلمات الفرج',de:'Kalimat al-Faraj',en:'Kalimat al-Faraj'},
+  iqama:{ar:'الإقامة قبل الصلاة',de:'Iqama vor dem Gebet',en:'Iqama before the prayer'},
+  must:{ar:'المستحبات (التكبيرات، الاستغفار، الصلوات…)',de:'Empfohlene Handlungen (Takbirs, Istighfar, Salawat …)',en:'Recommended acts (takbirs, istighfar, salawat …)'},
+  taqib:{ar:'التعقيب: التكبيرات الثلاث وتسبيح الزهراء (ع)',de:'Nach dem Gebet: drei Takbirs und Tasbih der Zahra (a)',en:'After the prayer: three takbirs and Tasbih of al-Zahra (a)'},
+  rukn:{ar:'ركن',de:'Rukn (Säule)',en:'Pillar (rukn)'},wajib:{ar:'واجب',de:'Pflicht',en:'Obligatory'},mustahab:{ar:'مستحب',de:'Empfohlen',en:'Recommended'},
+  jahr:{ar:'في الصلاة: جهرية',de:'Im Gebet: laut (für Männer)',en:'In prayer: aloud (for men)'},
+  jahrF:{ar:'في الصلاة: جهرية للرجل، والمرأة تتخيّر إن لم يسمعها أجنبي',de:'Im Gebet: laut für Männer; Frauen dürfen wählen, wenn kein Fremder zuhört',en:'In prayer: aloud for men; women may choose if no stranger hears'},
+  ikhfat:{ar:'في الصلاة: إخفاتية، ويُستحب الجهر بالبسملة',de:'Im Gebet: leise, die Basmala laut ist empfohlen',en:'In prayer: quietly, saying the Basmala aloud is recommended'},
+  ikhfat2:{ar:'في الصلاة: إخفاتية',de:'Im Gebet: leise',en:'In prayer: quietly'},
+  rak:{ar:'الركعة',de:'Rak\'a',en:'Rak\'a'},
+  ord:{ar:['الأولى','الثانية','الثالثة','الرابعة'],de:['1','2','3','4'],en:['1','2','3','4']},
+  prayerOf:{ar:'صلاة',de:'',en:''},
+  closing:{ar:'التعقيب',de:'Nach dem Gebet',en:'After the prayer'},
+  endMap:{ar:'الختام',de:'Abschluss',en:'End'},
+  qibla:{ar:'القبلة',de:'Qibla',en:'Qibla'},
+  sources:{ar:'المصادر',de:'Quellen',en:'Sources'},
+  credTitle:{ar:'شكر ومصادر المحتوى',de:'Danksagung und Quellen der Inhalte',en:'Credits and content sources'},
+  credQuran:{ar:'نص القرآن الكريم:',de:'Qur\'an-Text:',en:'Quran text:'},
+  credTr:{ar:'الترجمات:',de:'Übersetzungen:',en:'Translations:'},
+  credRec:{ar:'التلاوات:',de:'Rezitationen:',en:'Recitations:'},
+  credVoice:{ar:'أصوات الأذكار والشرح (مولّدة):',de:'Stimmen für Gebetsworte und Erklärung (erzeugt):',en:'Voices for the prayer words and guide (generated):'},
+  srcTitle:{ar:'مصادر هذه الصلاة',de:'Quellen dieses Gebets',en:'Sources of this prayer'},
+  srcIntro:{ar:'كل حركة وذكر في التطبيق مأخوذ من روايات النبي (ص) وأهل بيته (ع). أساسها صحيحة حماد بن عيسى: الإمام الصادق (ع) صلّى أمام حماد ليعلّمه، وقال: «يا حماد هكذا صلِّ».',de:'Jede Bewegung und jedes Wort in dieser App stammt aus Überlieferungen vom Propheten (s) und seiner Familie (a). Die Grundlage ist der Bericht von Hammad ibn \'Isa: Imam as-Sadiq (a) betete vor Hammad, um es ihm zu zeigen, und sagte: „O Hammad, so bete!“',en:'Every movement and word in this app comes from narrations of the Prophet (s) and his family (a). Its basis is the narration of Hammad ibn \'Isa: Imam al-Sadiq (a) prayed in front of Hammad to teach him and said: “O Hammad, pray like this!”'},
+  hammadTitle:{ar:'صحيحة حماد بن عيسى',de:'Der Bericht von Hammad ibn \'Isa',en:'The narration of Hammad ibn \'Isa'},
+  srcAll:{ar:'كل المصادر مع الجزء والصفحة ورقم الحديث',de:'Alle Quellen mit Band, Seite und Hadith-Nummer',en:'All sources with volume, page and hadith number'},
+  srcEd:{ar:'الطبعات: الكافي (دار الكتب الإسلامية)، من لا يحضره الفقيه (جماعة المدرسين)، تهذيب الأحكام (دار الكتب الإسلامية)، وسائل الشيعة (مؤسسة آل البيت). روجعت النصوص والأرقام في نسخة المكتبة المحلية (OpenITI).',de:'Ausgaben: al-Kafi (Dar al-Kutub al-Islamiyya), Man la yahduruhu al-faqih (Jama\'at al-Mudarrisin), Tahdhib al-ahkam (Dar al-Kutub al-Islamiyya), Wasa\'il al-Shi\'a (Mu\'assasat Al al-Bait). Texte und Nummern wurden in der lokalen Bibliothek (OpenITI) geprüft.',en:'Editions: al-Kafi (Dar al-Kutub al-Islamiyya), Man la yahduruhu al-faqih (Jama\'at al-Mudarrisin), Tahdhib al-ahkam (Dar al-Kutub al-Islamiyya), Wasa\'il al-Shi\'a (Mu\'assasat Al al-Bayt). Texts and numbers were checked in the local library (OpenITI).'},
+  vol:{ar:'ج',de:'Bd.',en:'vol.'},pg:{ar:'ص',de:'S.',en:'p.'},hno:{ar:'ح',de:'Nr.',en:'no.'},
+  notesTitle:{ar:'ملاحظات فقهية مختصرة',de:'Kurze Hinweise',en:'Short notes'},
+  notes:{ar:['<b>وضع التعليم:</b> كل شيء يُقرأ هنا بصوت مرتفع لتسمعه وتحفظه. في الصلاة الحقيقية يجهر الرجل بالفاتحة والسورة في الصبح والأوليين من المغرب والعشاء، ويُخفت في الظهر والعصر (ويُستحب الجهر بالبسملة)، ويُخفت في الركعتين الأخيرتين.','الصلاة نفسها تكون بالعربية دائمًا؛ النطق اللاتيني والمعنى للفهم فقط.','اليدان مرسلتان على الفخذين في القيام (بلا تكتّف)، ولا يُقال «آمين» بعد الفاتحة.','السجود على التربة أو ما يصح السجود عليه، على سبعة أعضاء.','<b>الوضوء:</b> غسل الوجه من الأعلى، واليدين من المرفق إلى الأصابع، ثم مسح مقدّم الرأس وظاهر القدمين ببقية البلل بلا ماء جديد، كما في وضوء النبي (ص) الذي حكاه الإمام الباقر (ع).','هذه صورة الصلاة على المشهور في الرسائل العملية؛ وللتفاصيل والاحتياطات يُرجع إلى رسالة المرجع الذي تقلّده.'],
+    de:['<b>Lernmodus:</b> Hier wird alles laut gelesen, damit du es hörst und lernst. Im echten Gebet liest der Mann die Fatiha und die Sure im Morgengebet und in den ersten zwei Rak\'as von Abend- und Nachtgebet laut, im Mittags- und Nachmittagsgebet leise (die Basmala laut ist empfohlen), und die letzten zwei Rak\'as immer leise.','Das Gebet selbst wird immer auf Arabisch gesprochen. Umschrift und Bedeutung helfen nur beim Verstehen.','Beim Stehen liegen die Hände auf den Oberschenkeln (nicht verschränkt). Nach der Fatiha sagt man nicht „Amin“.','Die Sajda ist auf einer Turba oder auf etwas, worauf man sich niederwerfen darf, mit sieben Körperteilen.','<b>Wudu:</b> Gesicht von oben nach unten, Arme vom Ellbogen bis zu den Fingern waschen, dann vorderen Kopf und Fußrücken mit der Restfeuchtigkeit bestreichen, ohne neues Wasser – so wie Imam al-Baqir (a) die Waschung des Propheten (s) zeigte.','So wird das Gebet in den gängigen Rechtshandbüchern beschrieben. Für Einzelheiten fragt man den Gelehrten (Marja\'), dem man folgt.'],
+    en:['<b>Learning mode:</b> everything is read aloud here so you can hear and learn it. In the real prayer a man recites al-Fatiha and the surah aloud in the Dawn prayer and the first two rak\'as of the Sunset and Night prayers, quietly in the Noon and Afternoon prayers (saying the Basmala aloud is recommended), and always quietly in the last two rak\'as.','The prayer itself is always said in Arabic. Transliteration and meaning only help understanding.','While standing, the hands rest on the thighs (not folded). Do not say “Amin” after al-Fatiha.','Prostration is on a turba or something one may prostrate on, with seven parts of the body.','<b>Wudu:</b> wash the face from the top down and the arms from the elbow to the fingers, then wipe the front of the head and the tops of the feet with the remaining wetness, no new water – as Imam al-Baqir (a) showed the Prophet\'s (s) wudu.','This is the prayer as described in the common practical law manuals. For details ask the scholar (marja\') you follow.']},
+  credits:{ar:'التلاوة من everyayah.com. النص القرآني من Tanzil، والترجمة الإنجليزية لعلي قلي قرائي، والألمانية لبوبنهايم وإلياس، والنطق اللاتيني من alquran.cloud. الأذكار والشرح الصوتي بأصوات مولّدة.',de:'Rezitation: everyayah.com. Korantext: Tanzil; englische Übersetzung: Ali Quli Qarai; deutsche Übersetzung: Bubenheim & Elyas; Umschrift: alquran.cloud. Gebetsformeln und Sprachführung mit synthetischen Stimmen.',en:'Recitation: everyayah.com. Quran text: Tanzil; English translation: Ali Quli Qarai; German translation: Bubenheim & Elyas; transliteration: alquran.cloud. Adhkar and spoken guide use synthetic voices.'}
+};
+const PR={
+  wudu:{n:0,wudu:true,name:{ar:'الوضوء',de:'Wudu (Waschung)',en:'Wudu (ablution)'}},
+  subh:{n:2,jahr:true,name:{ar:'الصبح',de:'Morgengebet',en:'Dawn (Subh)'}},
+  dhuhr:{n:4,jahr:false,name:{ar:'الظهر',de:'Mittagsgebet',en:'Noon (Dhuhr)'}},
+  asr:{n:4,jahr:false,name:{ar:'العصر',de:'Nachmittagsgebet',en:'Afternoon (\'Asr)'}},
+  maghrib:{n:3,jahr:true,name:{ar:'المغرب',de:'Abendgebet',en:'Sunset (Maghrib)'}},
+  isha:{n:4,jahr:true,name:{ar:'العشاء',de:'Nachtgebet',en:'Night (\'Isha)'}}
+};
+const SURAH={108:{ar:'الكوثر',x:'al-Kauthar',e:'al-Kawthar'},103:{ar:'العصر',x:'al-\'Asr',e:'al-\'Asr'},110:{ar:'النصر',x:'an-Nasr',e:'al-Nasr'},112:{ar:'الإخلاص',x:'al-Ikhlas',e:'al-Ikhlas'},97:{ar:'القدر',x:'al-Qadr',e:'al-Qadr'},113:{ar:'الفلق',x:'al-Falaq',e:'al-Falaq'},114:{ar:'الناس',x:'an-Nas',e:'al-Nas'}};
+const sname=s=>{const o=SURAH[s];return L==='ar'?o.ar:L==='de'?o.x:o.e};
+
+/* ---------- settings ---------- */
+const navL=(navigator.language||'').slice(0,2);
+const DEF={lang:navL==='de'?'de':navL==='en'?'en':'ar',pr:'subh',who:'m',reciter:'husary',s1:97,s2:112,qunut:'qunut_mathur',iqama:false,must:true,taqib:false,speed:1,stepmode:false,guide:true,repeat:false,showtl:null,showmn:null};
+let cfg={...DEF};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('salati.cfg')||'{}'))}catch(e){}
+if(!PR[cfg.pr])cfg.pr='subh';if(!SURAH[cfg.s1])cfg.s1=97;if(!SURAH[cfg.s2])cfg.s2=112;
+let L=cfg.lang;
+const u=k=>(U[k]&&U[k][L])??k;
+const save=()=>{try{localStorage.setItem('salati.cfg',JSON.stringify(cfg))}catch(e){}};
+const showTl=()=>cfg.showtl??(L!=='ar');
+const showMn=()=>cfg.showmn??(L!=='ar');
+
+/* ---------- rig ---------- */
+const LEN={th:62,sh:62,ft:22,to:84,sho:74,nk:6,hr:23,ua:46,fa:42};
+const R2=Math.PI/180;
+const dir=a=>[Math.sin(a*R2),Math.cos(a*R2)];
+const add=(p,a,l)=>{const d=dir(a);return [p[0]+d[0]*l,p[1]+d[1]*l]};
+const ang=(dx,dy)=>Math.atan2(dx,dy)/R2;
+const norm=a=>{while(a<-120)a+=360;while(a>=240)a-=360;return a};
+function ik(r,t,l1,l2,b){
+  const dx=t[0]-r[0],dy=t[1]-r[1];
+  let d=Math.hypot(dx,dy);d=Math.max(Math.abs(l1-l2)+.5,Math.min(d,l1+l2-.5));
+  const al=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d))/R2;
+  const a1=ang(dx,dy)+b*al,j=add(r,a1,l1);
+  return [norm(a1),norm(ang(t[0]-j[0],t[1]-j[1]))];
+}
+const DOWN={ua:10,fa:18,hn:18,as:1};
+const POSES={
+  stand:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:180,arm:DOWN},
+  takbir:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:180,arm:{ua:75,fa:175,hn:178,as:.75}},
+  qunut:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:184,arm:{ua:50,fa:165,hn:95,as:.95}},
+  ruku:{hip:[-12,-124],ank:[0,-6],ft:90,to:93,hd:104,arm:{tg:k=>[k[0]+5,k[1]-3],b:-1,as:1}},
+  kneel:{hip:[-4,-70],ank:[-56,-18],ft:45,to:178,hd:180,arm:{ua:14,fa:24,hn:24,as:1}},
+  sujud:{hip:[-8,-68],ank:[-56,-18],ft:45,to:66,hd:70,arm:{tg:()=>[86,-4],b:-1,as:.68,hn:92}},
+  sit:{hip:[-30,-30],ank:[-36,-7],ft:-92,to:178,hd:181,arm:{tg:()=>[16,-30],b:-1,as:1}},
+  sitTakbir:{hip:[-30,-30],ank:[-36,-7],ft:-92,to:178,hd:180,arm:{ua:75,fa:175,hn:178,as:.75}},
+  /* wudu: arm = near (right) hand, arm2 = far (left) hand */
+  wScoop:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:170,arm:{tg:()=>[60,-150],b:-1,hn:100},arm2:DOWN},
+  wMouth:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:182,arm:{tg:()=>[26,-206],b:-1,hn:172},arm2:DOWN},
+  wNose:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:184,arm:{tg:()=>[27,-212],b:-1,hn:176},arm2:DOWN},
+  wFaceTop:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:184,arm:{tg:()=>[25,-228],b:-1,hn:186},arm2:DOWN},
+  wFaceBot:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:184,arm:{tg:()=>[24,-198],b:-1,hn:180},arm2:DOWN},
+  wRStart:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:165,arm:{ua:82,fa:88,hn:90},arm2:{tg:()=>[50,-199],b:-1,hn:95}},
+  wREnd:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:165,arm:{ua:82,fa:88,hn:90},arm2:{tg:()=>[92,-198],b:-1,hn:95}},
+  wLStart:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:165,arm:{tg:()=>[41,-205],b:-1,hn:95},arm2:{ua:82,fa:88,hn:90}},
+  wLEnd:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:165,arm:{tg:()=>[83,-204],b:-1,hn:95},arm2:{ua:82,fa:88,hn:90}},
+  wHeadA:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:176,arm:{tg:()=>[22,-238],b:-1,hn:208},arm2:DOWN},
+  wHeadB:{hip:[0,-128],ank:[0,-6],ft:90,to:180,hd:176,arm:{tg:()=>[8,-246],b:-1,hn:232},arm2:DOWN},
+  wFeet:{hip:[-62,-62],ank:[-4,-40],ft:90,to:140,hd:128,arm:{tg:()=>[16,-46],b:-1,hn:160},arm2:{tg:k=>[k[0]+4,k[1]-4],b:-1,hn:100}},
+  wFeetE:{hip:[-62,-62],ank:[-4,-40],ft:90,to:140,hd:128,arm:{tg:()=>[2,-49],b:-1,hn:160},arm2:{tg:k=>[k[0]+4,k[1]-4],b:-1,hn:100}},
+  wFeetL:{hip:[-62,-62],ank:[-4,-40],ft:90,to:140,hd:128,arm:{tg:k=>[k[0]+2,k[1]-8],b:-1,hn:100},arm2:{tg:()=>[21,-43],b:-1,hn:160}},
+  wFeetLE:{hip:[-62,-62],ank:[-4,-40],ft:90,to:140,hd:128,arm:{tg:k=>[k[0]+2,k[1]-8],b:-1,hn:100},arm2:{tg:()=>[7,-46],b:-1,hn:160}}
+};
+function resolve(p){
+  const hip=p.hip,[th,sh]=ik(hip,p.ank,LEN.th,LEN.sh,1);
+  const knee=add(hip,th,LEN.th);
+  const S=add(hip,p.to,LEN.sho);
+  const arm=a=>{const s=a.as||1;if(a.tg){const [u1,f1]=ik(S,a.tg(knee),LEN.ua*s,LEN.fa*s,a.b);return [u1,f1,a.hn??f1,s]}return [a.ua,a.fa,a.hn,s]};
+  const [ua,fa,hn,as]=arm(p.arm),[ua2,fa2,hn2,as2]=p.arm2?arm(p.arm2):[ua,fa,hn,as];
+  return {hx:hip[0],hy:hip[1],th,sh,ft:p.ft,to:p.to,hd:p.hd,ua,fa,hn,as,ua2,fa2,hn2,as2};
+}
+const RP={};for(const k in POSES)RP[k]=resolve(POSES[k]);
+const UP=new Set(['stand','takbir','qunut','ruku']);
+const GRP=n=>/^wFeet/.test(n)?'stool':UP.has(n)||/^w/.test(n)?'up':'down';
+
+/* ---------- scene ---------- */
+const svg=$('scene');
+const el=(tag,at={},par=svg)=>{const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+const SKY={
+  subh:{a:'#1d2a5e',b:'#f4a983',sun:null,moon:[30,-210],stars:.5,light:'#2a2350'},
+  dhuhr:{a:'#4aa8ec',b:'#d6efff',sun:[40,-250],stars:0,light:'#f7ecd4'},
+  asr:{a:'#6aa3d4',b:'#f7d28c',sun:[70,-170],stars:0,light:'#f3e0bd'},
+  maghrib:{a:'#3a2766',b:'#f37a4e',sun:[60,-110],stars:.2,light:'#c99a8a'},
+  isha:{a:'#070b26',b:'#1f2a5c',sun:null,moon:[60,-230],stars:1,light:'#1c1a3e'}
+};
+let G={};
+function buildScene(){
+  svg.innerHTML='';
+  const defs=G.defs=el('defs');
+  const lb=el('linearGradient',{id:'beam',x1:1,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#fff6d8','stop-opacity':.5},lb);el('stop',{offset:1,'stop-color':'#fff6d8','stop-opacity':0},lb);
+  const lg=el('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},defs);
+  G.s1=el('stop',{offset:'0'},lg);G.s2=el('stop',{offset:'1'},lg);
+  const wg=el('linearGradient',{id:'wall',x1:0,y1:0,x2:0,y2:1},defs);
+  el('stop',{offset:'0','stop-color':'#e9d9bd'},wg);el('stop',{offset:'1','stop-color':'#d8c19c'},wg);
+  const rg=el('radialGradient',{id:'glow',cx:.5,cy:.5,r:.5},defs);
+  el('stop',{offset:'0','stop-color':'#ffe9a8','stop-opacity':.9},rg);el('stop',{offset:'1','stop-color':'#ffe9a8','stop-opacity':0},rg);
+  const tile=el('pattern',{id:'tile',width:16,height:16,patternUnits:'userSpaceOnUse'},defs);
+  el('rect',{width:16,height:16,fill:'#1f8f9a'},tile);
+  el('path',{d:'M8 1 L15 8 L8 15 L1 8Z',fill:'#2ec4b6'},tile);
+  el('circle',{cx:8,cy:8,r:2.2,fill:'#f2c14e'},tile);
+  // wall
+  el('rect',{x:-205,y:-315,width:425,height:320,fill:'url(#wall)'});
+  G.dim=el('rect',{x:-205,y:-315,width:425,height:320,fill:'#0b0e2a',opacity:0});
+  // tile frieze
+  el('rect',{x:-205,y:-40,width:425,height:14,fill:'url(#tile)'});
+  // mihrab with window
+  const arch='M118 -26 L118 -200 Q118 -262 168 -290 Q218 -262 218 -200 L218 -26 Z';
+  el('path',{d:'M106 -26 L106 -204 Q106 -272 168 -304 Q230 -272 230 -204 L230 -26 Z',fill:'url(#tile)'});
+  G.win=el('path',{d:arch,fill:'url(#sky)'});
+  G.celes=el('g',{'clip-path':'url(#archclip)'});
+  const cp=el('clipPath',{id:'archclip'},defs);el('path',{d:arch},cp);
+  G.stars=el('g',{},G.celes);
+  [[132,-250],[150,-226],[196,-240],[205,-205],[140,-190],[180,-262],[128,-160],[200,-150],[160,-172]].forEach(([x,y],i)=>el('circle',{cx:x,cy:y,r:i%3?1.2:1.8,fill:'#fff'},G.stars));
+  G.sun=el('circle',{r:16,fill:'#ffd35a'},G.celes);
+  G.moon=el('path',{d:'M0 -14 A14 14 0 1 0 0 14 A10 10 0 1 1 0 -14Z',fill:'#fff3c4'},G.celes);
+  el('path',{d:'M168 -290 L168 -26 M118 -150 L218 -150',stroke:'#7a5b33','stroke-width':3,fill:'none'});
+  el('path',{d:arch,fill:'none',stroke:'#7a5b33','stroke-width':4});
+  G.qtxt=el('text',{x:168,y:-12,'text-anchor':'middle','font-size':12,fill:'#5b4423','font-family':'Tajawal'});G.qtxt.textContent=u('qibla');
+  G.beam=el('path',{d:'M118 -200 L118 -26 L-60 0 L-40 -60Z',fill:'url(#beam)',opacity:.35});
+  // lantern
+  el('line',{x1:-140,y1:-315,x2:-140,y2:-262,stroke:'#7a5b33','stroke-width':2});
+  G.halo=el('circle',{cx:-140,cy:-236,r:46,fill:'url(#glow)'});
+  el('path',{d:'M-152 -262 L-128 -262 L-122 -246 L-126 -220 L-140 -210 L-154 -220 L-158 -246Z',fill:'#c9933a',stroke:'#7a5b33','stroke-width':2});
+  el('path',{d:'M-148 -252 L-132 -252 L-130 -228 L-140 -220 L-150 -228Z',fill:'#ffe08a'});
+  // floor + mat
+  el('rect',{x:-205,y:-26,width:425,height:140,fill:'#7c4d34'});
+  el('path',{d:'M-205 0 L220 0',stroke:'#00000022','stroke-width':1});
+  G.mat=el('g');const M=G.mat;
+  el('path',{d:'M-108 -16 L158 -16 L166 12 L-116 12Z',fill:'#7a1f3d'},M);
+  el('path',{d:'M-98 -11 L150 -11 L156 7 L-104 7Z',fill:'none',stroke:'#f2c14e','stroke-width':2},M);
+  el('path',{d:'M120 -11 Q136 -2 150 -11',fill:'none',stroke:'#f2c14e','stroke-width':2},M);
+  for(let y=-14;y<=10;y+=4)el('line',{x1:-116+(y+16)*-.28,y1:y,x2:-124+(y+16)*-.28,y2:y,stroke:'#f6e4c0','stroke-width':1.4},M);
+  // turbah
+  el('rect',{x:102,y:-8,width:26,height:7,rx:2.5,fill:'#a08670'},M);
+  el('rect',{x:102,y:-8,width:26,height:2.4,rx:1.2,fill:'#b9a08a'},M);
+  // wudu: stool and wash basin on a stand
+  G.wudu=el('g');const W=G.wudu;
+  el('rect',{x:-84,y:-58,width:44,height:8,rx:3,fill:'#8a5a3b'},W);
+  el('path',{d:'M-80 -50 L-84 0 M-44 -50 L-40 0',stroke:'#6e4529','stroke-width':5,'stroke-linecap':'round'},W);
+  el('rect',{x:-18,y:-36,width:50,height:36,rx:4,fill:'#9c6b46'},W);el('rect',{x:-18,y:-36,width:50,height:6,rx:3,fill:'#b98557'},W);
+  el('path',{d:'M64 -140 L60 0 M72 -140 L76 0',stroke:'#cfd8e3','stroke-width':6,'stroke-linecap':'round'},W);
+  el('ellipse',{cx:68,cy:-2,rx:16,ry:4,fill:'#b8c4d2'},W);
+  el('path',{d:'M44 -152 Q46 -134 68 -132 Q90 -134 92 -152Z',fill:'#e8eef5',stroke:'#aab6c4','stroke-width':1.5},W);
+  el('ellipse',{cx:68,cy:-152,rx:24,ry:6,fill:'#7cc6ee',stroke:'#aab6c4','stroke-width':1.5},W);
+  el('ellipse',{cx:62,cy:-153,rx:8,ry:1.6,fill:'#d4f0ff'},W);
+  // character
+  G.shadow=el('ellipse',{cx:0,cy:2,rx:40,ry:5.5,fill:'#000',opacity:.18});
+  G.ch=el('g',{id:'ch'});
+  G.drops=el('g');
+  G.marks=el('g',{class:'marks'});G.markEl=[1,2,3,4,5,6,7].map(n=>{const g=el('g',{},G.marks);el('circle',{r:7,fill:'none',stroke:'#f2c14e','stroke-width':2.2,class:'pulse'},g);el('circle',{r:2.4,fill:'#f2c14e'},g);return g});
+  buildChar();
+  setSky();
+}
+function setSky(){
+  const wu=cfg.pr==='wudu';G.mat.style.display=wu?'none':'';G.wudu.style.display=wu?'':'none';
+  const s=SKY[cfg.pr]||SKY.dhuhr;G.s1.setAttribute('stop-color',s.a);G.s2.setAttribute('stop-color',s.b);
+  G.stars.setAttribute('opacity',s.stars);
+  if(s.sun){G.sun.setAttribute('cx',s.sun[0]+100);G.sun.setAttribute('cy',s.sun[1]);G.sun.style.display=''}else G.sun.style.display='none';
+  if(s.moon){G.moon.setAttribute('transform',`translate(${s.moon[0]+130} ${s.moon[1]})`);G.moon.style.display=''}else G.moon.style.display='none';
+  const night={subh:.25,dhuhr:0,asr:.05,maghrib:.2,isha:.45}[cfg.pr]||0;
+  G.dim.setAttribute('opacity',night);G.beam.setAttribute('opacity',night>.2?.08:.35);G.halo.setAttribute('opacity',night>0.2?1:.35);
+  document.querySelector('.stage').style.background=s.light;
+}
+
+/* ---------- draw a pose ---------- */
+let P={...RP.stand},speaking=false,T0=performance.now();
+function draw(t){
+  const breath=UP.has(curPose)?Math.sin(t/900)*.6:0;
+  const hip=[P.hx,P.hy],to=P.to+breath*.4;
+  const knee=add(hip,P.th,LEN.th),ank=add(knee,P.sh,LEN.sh),toe=add(ank,P.ft,LEN.ft);
+  const S=add(hip,to,LEN.sho),N=add(hip,to,LEN.to);
+  const E=add(S,P.ua,LEN.ua*P.as),H=add(E,P.fa,LEN.fa*P.as),Hh=add(H,P.hn,10);
+  const E2=add(S,P.ua2,LEN.ua*P.as2),H2=add(E2,P.fa2,LEN.fa*P.as2),Hh2=add(H2,P.hn2,10);
+  const off=([x,y])=>[x-5,y-3];
+  G.hn=Hh;G.hf=off(Hh2);
+  tf(G.F.leg.th,off(hip),P.th);tf(G.F.leg.sh,off(knee),P.sh);tf(G.F.leg.ft,off(ank),P.ft);
+  tf(G.F.arm.up,off(S),P.ua2,P.as2);tf(G.F.arm.fo,off(E2),P.fa2,P.as2);tf(G.F.arm.ha,off(H2),P.hn2);
+  tf(G.to,hip,to);
+  tf(G.N.leg.th,hip,P.th);tf(G.N.leg.sh,knee,P.sh);tf(G.N.leg.ft,ank,P.ft);
+  const hc=add(N,P.hd,LEN.nk+LEN.hr*.55),th=(180-P.hd)*R2;
+  G.hd.setAttribute('transform',`translate(${hc[0].toFixed(1)} ${hc[1].toFixed(1)}) rotate(${(180-P.hd).toFixed(1)})`);
+  tf(G.Na.up,S,P.ua,P.as);tf(G.Na.fo,E,P.fa,P.as);tf(G.Na.ha,H,P.hn);
+  // eyes: closed in ruku and sujud (Hammad: «وغمّض عينيه»), looking down to the place of sujud when standing
+  const blink=(t%4200)<130,shut=eyeState==='closed'||blink;
+  G.eyeO.style.display=shut?'none':'';G.eyeC.style.display=shut?'':'none';
+  const gz=eyeState==='down'?[0,1.1]:eyeState==='up'?[.2,-.9]:[.7,0];
+  G.iris.setAttribute('cx',13.4+gz[0]);G.iris.setAttribute('cy',-3+gz[1]);G.glint.setAttribute('cx',14+gz[0]);G.glint.setAttribute('cy',-3.7+gz[1]);
+  G.mouth.style.display=speaking?'':'none';G.smile.style.display=speaking?'none':'';
+  if(speaking)G.mouth.setAttribute('ry',(1+2.2*Math.abs(Math.sin(t/85))).toFixed(2));
+  // floor shadow
+  const xs=[hip[0],knee[0],ank[0],toe[0],H[0]],lo=Math.min(...xs),hi=Math.max(...xs);
+  G.shadow.setAttribute('cx',((lo+hi)/2).toFixed(1));G.shadow.setAttribute('rx',((hi-lo)/2+24).toFixed(1));
+  // the seven parts of sujud
+  if(G.showMarks){
+    const pr=(a,l)=>add(a[0],a[1],l);
+    const fh=[hc[0]+17*Math.cos(th)+13*Math.sin(th),hc[1]+17*Math.sin(th)-13*Math.cos(th)];
+    const M=[fh,add(H,P.hn,13),off(add(H2,P.hn2,13)),knee,off(knee),toe,off(toe)];
+    G.marks.style.display='';M.forEach((m,i)=>G.markEl[i].setAttribute('transform',`translate(${m[0].toFixed(1)} ${m[1].toFixed(1)})`));
+  }else G.marks.style.display='none';
+  // camera
+  for(let i=0;i<3;i++)cam[i]+=(camT[i]-cam[i])*.06;
+  svg.setAttribute('viewBox',`${cam[0].toFixed(1)} ${cam[1].toFixed(1)} ${cam[2].toFixed(1)} ${(cam[2]*.82).toFixed(1)}`);
+  drops(t);
+}
+function snapPose(n){curPose=n;Object.assign(P,RP[n]);eyeState=EYE[n]||'fwd';camT=CAM[n]||CAM0;cam=[...camT]}
+/* water drops while washing */
+let water=null,lastDrop=0,DROPS=[];
+function drops(t){
+  if(water&&t-lastDrop>55&&DROPS.length<40){lastDrop=t;const h=water==='f'?G.hf:G.hn;
+    const e=el('circle',{r:2.2+Math.random()*1.6,fill:'#5bb8ea',opacity:.9},G.drops);DROPS.push({e,x:h[0]+(Math.random()*8-4),y:h[1]+4,v:.6+Math.random()})}
+  for(let i=DROPS.length-1;i>=0;i--){const d=DROPS[i];d.v+=.35;d.y+=d.v;
+    if(d.y>-2){d.e.remove();DROPS.splice(i,1);continue}d.e.setAttribute('cx',d.x.toFixed(1));d.e.setAttribute('cy',d.y.toFixed(1))}
+}
+
+/* ---------- tweening ---------- */
+let curPose='stand',anim=null;
+const ARMK=new Set(['ua','fa','hn','as','ua2','fa2','hn2','as2']);
+const easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
+const back=x=>{const c1=1.25,c3=c1+1;return 1+c3*(x-1)**3+c1*(x-1)**2};
+const KEYS=['hx','hy','th','sh','ft','to','hd','ua','fa','hn','as','ua2','fa2','hn2','as2'];
+function tween(to,ms){
+  return new Promise(res=>{
+    const from={...P},tgt=RP[to],t0=performance.now(),raise=/takbir|qunut/i.test(to);
+    camT=CAM[to]||CAM0;
+    anim={tick(t){const k=Math.min(1,(t-t0)/ms);if(k>.45)eyeState=EYE[to]||'fwd';
+      for(const key of KEYS){const d=ARMK.has(key)?.14:key==='hd'?.07:0;let q=Math.max(0,Math.min(1,(k-d)/(1-d)));q=ARMK.has(key)&&raise?back(q):easeIO(q);P[key]=from[key]+(tgt[key]-from[key])*q}
+      if(k>=1){anim=null;res()}}};
+  });
+}
+async function goPose(name,run){
+  if(name===curPose)return;
+  const sp=cfg.speed,base=750/sp;
+  const path=[];
+  const g1=GRP(curPose),g2=GRP(name);
+  if(g1!==g2&&g1!=='stool'&&g2!=='stool'){
+    if(UP.has(curPose)&&curPose!=='stand'&&curPose!=='takbir')path.push('stand');
+    path.push('kneel');
+  }
+  path.push(name);
+  for(const p of path){if(run!==runId)return;await tween(p,p==='kneel'?base*.9:base);curPose=p}
+}
+/* a motion: list of {p:pose, ms, w:'n'|'f'} played in order (water from the near or far hand) */
+async function runMotion(list,run){
+  for(const m of list){if(run!==runId)break;water=m.w||null;await tween(m.p,m.ms/cfg.speed);curPose=m.p}
+  water=null;
+}
+function loop(t){if(anim)anim.tick(t);draw(t);requestAnimationFrame(loop)}
+
+
+/* ---------- character: cut-out rig (one shaped part per bone) ----------
+   Each part is drawn in its bone's own frame: origin at the joint, +y along the bone.
+   Limbs: front of the limb is +x. Torso: front (chest) is -x. Head: up is -y, front is +x. */
+const COL={
+  m:{robe:'#f8f5ee',robeD:'#d8cfbd',robeL:'#ffffff',far:'#d3cab7',farD:'#b9ae98',skin:'#eab68e',skinD:'#c48a63',skinF:'#cf9b75',hair:'#3a2a20',acc:'#c9933a',lip:'#b4535d',cap:'#ffffff'},
+  f:{robe:'#f5f0fb',robeD:'#d6cbe6',robeL:'#ffffff',far:'#cdc1de',farD:'#b2a4c8',skin:'#f1c6a3',skinD:'#cf9a77',skinF:'#d8a683',hair:'#3a2a20',acc:'#9b7fe0',lip:'#c25f6a',cap:'#f5f0fb'}
+};
+const EYE={ruku:'closed',sujud:'closed',sit:'down',sitTakbir:'down',stand:'down',takbir:'down',qunut:'up',kneel:'down'};
+const SHAPE={
+  thigh:'M-15 0 C-16 22 -13 44 -11.5 62 L11.5 62 C13 42 16 20 15 0 A15 15 0 0 0 -15 0Z',
+  shin:'M-11.5 0 C-11 22 -10 40 -11 54 Q-12 59 -13.5 62 L13.5 62 Q12 58 11 54 C10 38 11 20 11.5 0Z',
+  foot:'M-6 -6 C-8 2 -7.5 14 -6.5 21 Q-5.5 27.5 1 27.5 Q6.5 26.5 6.2 21 C7 12 7.2 2 5.5 -4 Q0 -9.5 -6 -6Z',
+  upper:'M-8.5 0 L-7.6 46 L7.6 46 L8.5 0 A8.5 8.5 0 0 0 -8.5 0Z',
+  fore:'M-7.6 0 L-6.2 37 L-6.6 42 L6.6 42 L6.2 37 L7.6 0Z',
+  palm:'M-5.6 -1 C-6.6 5 -6.2 10 -5.2 13 Q-4.6 18.5 -1 19 Q3.2 19.4 4.6 15 C6.2 10 6.6 4 5.6 -1Z',
+  thumb:'M4.4 2.5 Q10.5 5.5 9.4 11 Q8.2 13.4 5.4 10.4Z',
+  torso:'M15 -2 C21 18 20 46 17 66 Q13 80 6 84 L-6 84 Q-15 80 -18 68 C-22 48 -21 22 -17 -2 Q0 -12 15 -2Z',
+  cape:'M19 28 C25 50 22 72 12 94 L-10 94 C-21 82 -25 56 -22 28 Q0 19 19 28Z',
+  face:'M-19 -4 C-20 -18 -6 -24 6 -22 C16 -20 21 -12 21 -5 L24.5 2.5 Q25.5 5 22.2 6 L21 8 Q22 10 20 11.2 Q21 14 18 16 Q14 22 6 22 Q-6 22 -14 14 Q-20 8 -19 -4Z',
+  hair:'M-20 -6 Q-23 8 -14 17 L-8 10 Q-12 2 -10 -9Z',
+  cap:'M-19.5 -5 C-19.5 -20 -6 -25.5 5 -24.5 C14 -23.5 19.5 -16 20.5 -9 Q0 -13 -19.5 -5Z',
+  hijab:'M-26 -2 C-28 -21 -10 -31 4 -30 C19 -29 27 -18 27 -6 C27 7 22 19 13 27 L-5 31 C-19 27 -27 14 -26 -2Z',
+  hface:'M10 -17 C18 -16.5 21.5 -9.5 21.5 -4.5 L24.5 2.5 Q25.5 5 22.2 6 L21 8 Q22 10 20 11.2 Q21 14 18 16 Q14 21 8 20.5 C3 14 3 -10 10 -17Z'
+};
+const CAM={wScoop:[-75,-300,240],wMouth:[-75,-300,230],wNose:[-75,-300,230],wFaceTop:[-75,-300,230],wFaceBot:[-75,-300,230],wHeadA:[-80,-305,235],wHeadB:[-80,-305,235],
+  wRStart:[-70,-295,250],wREnd:[-70,-295,250],wLStart:[-70,-295,250],wLEnd:[-70,-295,250],
+  wFeet:[-125,-185,240],wFeetE:[-125,-185,240],wFeetL:[-125,-185,240],wFeetLE:[-125,-185,240],
+  sujud:[-150,-250,360],sit:[-150,-262,360],sitTakbir:[-150,-262,360],kneel:[-160,-280,380]};
+const CAM0=[-180,-300,400];
+let cam=[...CAM0],camT=CAM0,eyeState='down';
+function grad(id,c1,c2){const g=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},G.defs);el('stop',{offset:0,'stop-color':c1},g);el('stop',{offset:1,'stop-color':c2},g);return `url(#${id})`}
+function buildChar(){
+  const c=COL[cfg.who],g=G.ch;g.innerHTML='';
+  G.defs.querySelectorAll('[id^="cg-"]').forEach(e=>e.remove());
+  const R=grad('cg-r',c.robeD,c.robeL),RT=grad('cg-rt',c.robeL,c.robeD),RF=grad('cg-rf',c.farD,c.far),S=grad('cg-s',c.skinD,c.skin);
+  const grp=(par=g)=>el('g',{},par);
+  const path=(par,d,fill,o={})=>el('path',{d,fill,...o},par);
+  const line={fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+  const leg=(far)=>{
+    const th=grp(),sh=grp(),ft=grp();
+    path(ft,SHAPE.foot,far?c.skinF:S,{stroke:far?'none':c.skinD,'stroke-width':.6});
+    if(!far)path(ft,'M-4 22 Q1 24.5 5.4 21',c.skinD,{...line,stroke:c.skinD,'stroke-width':.8});
+    path(sh,SHAPE.shin,far?RF:R);el('circle',{r:11.5,fill:far?RF:R},sh);
+    path(sh,'M-13 58 L13 58',null,{...line,stroke:far?c.farD:c.robeD,'stroke-width':1.4});
+    path(th,SHAPE.thigh,far?RF:R);el('circle',{cy:62,r:11.5,fill:far?RF:R},th);
+    path(th,'M6 8 Q9 30 5 52',null,{...line,stroke:far?c.farD:c.robeD,'stroke-width':1,opacity:.7});
+    return {th,sh,ft};
+  };
+  const arm=(far)=>{
+    const up=grp(),fo=grp(),ha=grp();
+    path(up,SHAPE.upper,far?RF:R);el('circle',{cy:46,r:7.6,fill:far?RF:R},up);
+    path(up,'M4 6 Q5.5 24 3 40',null,{...line,stroke:far?c.farD:c.robeD,'stroke-width':.9,opacity:.7});
+    path(fo,SHAPE.fore,far?RF:R);el('circle',{r:7.6,fill:far?RF:R},fo);
+    path(fo,'M-6.4 36 L6.4 36',null,{...line,stroke:far?c.farD:c.robeD,'stroke-width':1.6});
+    path(ha,SHAPE.thumb,far?c.skinF:S);path(ha,SHAPE.palm,far?c.skinF:S,{stroke:far?'none':c.skinD,'stroke-width':.5});
+    if(!far)path(ha,'M-2.6 12 L-2.6 18 M0.4 12.5 L0.4 18.6 M3 12 L3 17.4',null,{...line,stroke:c.skinD,'stroke-width':.6,opacity:.8});
+    return {up,fo,ha};
+  };
+  G.F={leg:leg(true),arm:arm(true)};
+  G.to=grp();
+  path(G.to,'M-5.5 78 L-5.5 98 L5.5 98 L5.5 78Z',S);
+  path(G.to,SHAPE.torso,RT,{stroke:c.robeD,'stroke-width':.6});
+  path(G.to,'M-19.2 36 L-17.6 72',null,{...line,stroke:c.robeD,'stroke-width':1.2});
+  for(const y of [44,54,64])el('circle',{cx:-18.9+(y-36)*.04,cy:y,r:1.25,fill:c.acc},G.to);
+  path(G.to,'M10 4 Q14 30 12 60',null,{...line,stroke:c.robeD,'stroke-width':1.2,opacity:.6});
+  if(cfg.who==='f'){path(G.to,SHAPE.cape,grad('cg-c',c.robeL,c.robeD),{stroke:c.robeD,'stroke-width':.7});
+    for(const [x,y] of [[-12,44],[6,40],[-4,62],[12,70],[-14,76],[2,84]])el('circle',{cx:x,cy:y,r:1.6,fill:c.acc,opacity:.5},G.to)}
+  G.N={leg:leg(false)};
+  G.hd=grp();const h=G.hd;
+  if(cfg.who==='m'){
+    path(h,SHAPE.hair,c.hair);
+    path(h,SHAPE.face,S,{stroke:c.skinD,'stroke-width':.6});
+    el('ellipse',{cx:-4,cy:2,rx:4.6,ry:6.2,fill:c.skinD},h);path(h,'M-5.5 -1 Q-2.5 2 -5 5',null,{...line,stroke:c.skin,'stroke-width':1});
+    path(h,SHAPE.cap,c.cap,{stroke:'#e2d9c6','stroke-width':1});
+    path(h,'M-19 -5.6 Q0 -13.6 20.4 -9.6',null,{...line,stroke:c.acc,'stroke-width':2.2});
+    for(let i=0;i<6;i++)el('circle',{cx:-14+i*6,cy:-12.5-Math.sin(i/5*Math.PI)*3.5,r:.9,fill:c.acc},h);
+  }else{
+    path(h,SHAPE.hijab,grad('cg-h',c.robeD,c.robeL),{stroke:c.robeD,'stroke-width':.8});
+    for(const [x,y] of [[-16,-14],[-20,4],[-8,-24],[-14,18],[4,-25],[2,24]])el('circle',{cx:x,cy:y,r:1.7,fill:c.acc,opacity:.5},h);
+    path(h,SHAPE.hface,S);
+    path(h,'M10 -17.5 C1.5 -10 1.5 14 8 21',null,{...line,stroke:c.robeD,'stroke-width':3});
+  }
+  el('circle',{cx:13.5,cy:7.5,r:4.2,fill:'#ff8f8f',opacity:.22},h);
+  path(h,'M8.4 -8.6 Q12.4 -11.2 16.6 -9',null,{...line,stroke:c.hair,'stroke-width':1.7});
+  G.eyeO=grp(h);el('ellipse',{cx:12.6,cy:-3,rx:3.5,ry:2.7,fill:'#fff'},G.eyeO);
+  G.iris=el('circle',{cx:13.6,cy:-3,r:1.95,fill:'#2b2140'},G.eyeO);G.glint=el('circle',{cx:14.2,cy:-3.7,r:.6,fill:'#fff'},G.eyeO);
+  G.eyeC=path(h,'M9 -2.6 Q12.6 -.6 16.2 -2.8',null,{...line,stroke:'#2b2140','stroke-width':1.3});
+  G.smile=path(h,'M15.6 13.2 Q18.6 14.6 20.6 12.6',null,{...line,stroke:c.lip,'stroke-width':1.4});
+  G.mouth=el('ellipse',{cx:18.4,cy:13.4,rx:2.2,ry:1.2,fill:'#8e2f3d'},h);
+  G.Na=arm(false);G.N.arm=G.Na;
+}
+const tf=(g,p,a,sy=1)=>g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(-a).toFixed(1)})${sy!==1?` scale(1 ${sy.toFixed(3)})`:''}`);
+
+/* ---------- prayer builder ---------- */
+const T=(id,rep=1,x={})=>({k:'t',id,rep,...x});
+const Qa=(s,a)=>({k:'q',s,a,rep:1});
+const TAG={iqama:'mustahab',niyya:'rukn',ihram:'rukn',fatiha:'wajib',hamd:'mustahab',surah:'wajib',kadhalik:'mustahab',qunut_takbir:'mustahab',qunut:'mustahab',tasbihat:'wajib',ruku_takbir:'mustahab',ruku:'rukn',rise:'wajib',sujud_takbir:'mustahab',sujud1:'rukn',raise:'mustahab',between:'wajib',sujud2_takbir:'mustahab',sujud2:'rukn',tashahhud:'wajib',salam:'wajib',istiraha:'mustahab',stand_next:'wajib',taqib_takbir:'mustahab',zahra:'mustahab',end:null,tashahhud1:'wajib',w_niyya:'wajib',w_water:'mustahab',w_madmada:'mustahab',w_istinshaq:'mustahab',w_face:'wajib',w_right:'wajib',w_left:'wajib',w_head:'wajib',w_feet:'wajib',w_end:null};
+function buildWudu(c){
+  const S=[],M=c.must;
+  const st=(key,o)=>S.push({key,items:[],tag:TAG[key],r:0,...o,pose:o.pose||(o.motion?o.motion[o.motion.length-1].p:'stand')});
+  st('w_niyya',{pose:'stand',items:[T('niyya_wudu')]});
+  if(M){
+    st('w_water',{motion:[{p:'wScoop',ms:800}],items:[T('d_water')]});
+    st('w_madmada',{motion:[{p:'wScoop',ms:600},{p:'wMouth',ms:700,w:'n'}],items:[T('d_madmada')]});
+    st('w_istinshaq',{motion:[{p:'wScoop',ms:600},{p:'wNose',ms:700,w:'n'}],items:[T('d_istinshaq')]});
+  }
+  st('w_face',{motion:[{p:'wScoop',ms:600},{p:'wFaceTop',ms:600},{p:'wFaceBot',ms:1100,w:'n'}],items:M?[T('d_face')]:[]});
+  st('w_right',{motion:[{p:'wRStart',ms:800},{p:'wREnd',ms:1300,w:'f'}],items:M?[T('d_right')]:[]});
+  st('w_left',{motion:[{p:'wLStart',ms:900},{p:'wLEnd',ms:1300,w:'n'}],items:M?[T('d_left')]:[]});
+  st('w_head',{motion:[{p:'wHeadA',ms:800},{p:'wHeadB',ms:800}],items:M?[T('d_head')]:[]});
+  st('w_feet',{motion:[{p:'wFeet',ms:1000},{p:'wFeetE',ms:900},{p:'wFeetL',ms:700},{p:'wFeetLE',ms:900}],items:M?[T('d_feet')]:[]});
+  st('w_end',{pose:'stand'});
+  return S;
+}
+function build(c){
+  if(PR[c.pr].wudu)return buildWudu(c);
+  const S=[],M=c.must,pr=PR[c.pr],n=pr.n,dz=M?3:1;
+  const st=(key,o)=>S.push({key,items:[],tag:TAG[key],...o});
+  if(c.iqama)st('iqama',{r:0,pose:'stand',items:['iq_akbar','iq_tawhid','iq_risala','iq_wilaya','iq_salah','iq_falah','iq_khayr','iq_qamat','iq_akbar','iq_tahlil'].map(id=>T(id))});
+  st('niyya',{r:0,pose:'stand',items:[T('niyya_'+c.pr)]});
+  st('ihram',{r:1,pose:'takbir',items:[T('takbir')]});
+  for(let r=1;r<=n;r++){
+    if(r<=2){
+      const jh=pr.jahr?'jahr':'ikhfat';
+      st('fatiha',{r,pose:'stand',items:[1,2,3,4,5,6,7].map(a=>Qa(1,a)),jahr:jh});
+      if(M)st('hamd',{r,pose:'stand',items:[T('hamd')]});
+      const s=+(r===1?c.s1:c.s2);
+      st('surah',{r,s,pose:'stand',items:[Qa(1,1)].concat(DATA.quran[s].map((_,i)=>Qa(s,i+1))),jahr:jh});
+      if(M&&s===112)st('kadhalik',{r,pose:'stand',items:[T('kadhalik')]});
+      if(r===2){
+        if(M)st('qunut_takbir',{r,pose:'takbir',items:[T('takbir')]});
+        st('qunut',{r,pose:'qunut',items:[T(c.qunut)].concat(M?[T('salawat')]:[])});
+      }
+    }else st('tasbihat',{r,pose:'stand',items:[T('tasbihat',3)],jahr:'ikhfat2'});
+    if(M)st('ruku_takbir',{r,pose:'takbir',items:[T('takbir')]});
+    st('ruku',{r,pose:'ruku',items:[T('ruku',dz)].concat(M?[T('salawat')]:[])});
+    st('rise',{r,pose:'stand',items:M?[T('samia')]:[]});
+    if(M)st('sujud_takbir',{r,pose:'takbir',items:[T('takbir')]});
+    st('sujud1',{r,pose:'sujud',items:[T('sujud',dz)].concat(M?[T('salawat')]:[])});
+    if(M)st('raise',{r,pose:'sitTakbir',items:[T('takbir')]});
+    st('between',{r,pose:'sit',items:M?[T('istighfar')]:[]});
+    if(M)st('sujud2_takbir',{r,pose:'sitTakbir',items:[T('takbir')]});
+    st('sujud2',{r,pose:'sujud',items:[T('sujud',dz)].concat(M?[T('salawat')]:[])});
+    if(M)st('raise',{r,pose:'sitTakbir',items:[T('takbir')]});
+    if(r===2&&n>2)st('tashahhud1',{r,pose:'sit',items:[T(M?'tashahhud_full':'tashahhud')]});
+    else if(r===n)st('tashahhud',{r,pose:'sit',items:[T('tashahhud')]});
+    if(r===n)st('salam',{r,pose:'sit',items:[T('salam1'),T('salam2'),T('salam3')]});
+    else{
+      if(M&&r!==2)st('istiraha',{r,pose:'sit'});
+      st('stand_next',{r:r+1,pose:'stand',items:M?[T('bihawl')]:[]});
+    }
+  }
+  if(c.taqib){
+    st('taqib_takbir',{r:9,pose:'sit',items:[0,1,2].map(()=>T('takbir',1,{pose:'sitTakbir',after:'sit'}))});
+    st('zahra',{r:9,pose:'sit',items:[T('takbir',34),T('z_hamd',33),T('z_subhan',33)]});
+  }
+  st('end',{r:9,pose:'sit'});
+  return S;
+}
+const stepName=s=>{
+  const nm=X.STEPS[s.key].name[L];
+  if(s.key==='surah')return (L==='ar'?'سورة ':L==='de'?'Sure ':'Surah ')+sname(s.s);
+  if(s.key==='stand_next')return L==='ar'?'القيام للركعة '+u('ord')[s.r-1]:L==='de'?`Aufstehen zur ${s.r}. Rak'a`:`Standing for rak'a ${s.r}`;
+  return nm;
+};
+
+/* ---------- caption ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function itemText(it){
+  if(it.k==='t'){const tr=X.CLIP_TR[it.id]||{};return {ar:DATA.clips[it.id],tl:tr.tl,mn:L==='ar'?'':tr[L]}}
+  const i=it.a-1;return {ar:DATA.quran[it.s][i],tl:DATA.tr.tl[it.s][i],mn:L==='ar'?'':DATA.tr[L][it.s][i]};
+}
+const fmtRef=r=>{const [b,v,p,h]=r;const bk=L==='ar'?b:X.BOOK_TR[b];return L==='ar'?`${bk} ${AR(v)}/${AR(p)} ${u('hno')}${AR(h)}`:`${bk} ${v}/${p}, ${u('hno')} ${h}`};
+const srcLi=id=>{const s=X.SOURCES[id];return `<li><b>${esc(s.who[L])}</b><span class="ref">${s.refs.map(fmtRef).map(esc).join(' · ')}</span><q>${esc(s.text)}</q>${L==='ar'?'':esc(s.sum[L])}</li>`};
+function renderStep(i){
+  const s=steps[i],meta=X.STEPS[s.key];
+  $('sec').textContent=stepName(s);
+  const jh=s.jahr==='jahr'&&cfg.who==='f'?'jahrF':s.jahr;
+  $('tags').innerHTML=(s.tag?`<span class="tag ${s.tag}">${esc(u(s.tag))}</span> `:'')+(jh?`<span class="jahr">${esc(u(jh))}</span>`:'');
+  const note=meta.note[L];$('note').hidden=!note;$('note').textContent=note||'';
+  const src=meta.src||[];$('srcbox').hidden=!src.length;$('srcbox').open=false;
+  $('srcsum').textContent=`${u('sources')} (${L==='ar'?AR(src.length):src.length})`;$('srcl').innerHTML=src.map(srcLi).join('');
+  const cap=$('cap');
+  if(!s.items.length){cap.innerHTML=`<span class="empty">${esc(s.key==='end'?meta.say[L]:meta.say[L])}</span>`;cap.scrollTop=0;return}
+  cap.innerHTML=s.items.map((it,j)=>{
+    const t=itemText(it);let a;
+    if(it.k==='q'){a=`<span class="q">${esc(t.ar)}</span>`;if(!(it.s===1&&s.key==='surah'))a+=` <span class="n">﴿${AR(it.a)}﴾</span>`}
+    else a=t.ar.split(/\s+/).map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
+    const cnt=it.rep>1?`<span class="cnt" data-c>${L==='ar'?AR(0)+' / '+AR(it.rep):'0 / '+it.rep}</span>`:'';
+    return `<span class="it" data-j="${j}"><span class="ar">${a}${cnt}</span>${showTl()&&t.tl?`<span class="tl">${esc(t.tl)}</span>`:''}${showMn()&&t.mn?`<span class="mn" lang="${L}">${esc(t.mn)}</span>`:''}</span>`;
+  }).join('');
+  cap.scrollTop=0;
+}
+function markItem(j){
+  const cap=$('cap');
+  cap.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',+e.dataset.j===j));
+  const e=cap.querySelector(`.it[data-j="${j}"]`);
+  if(e)cap.scrollTop=Math.max(0,e.offsetTop-cap.offsetTop-cap.clientHeight/4);
+  cap.querySelectorAll('.w.on,.q.on').forEach(x=>x.classList.remove('on'));
+  if(e){const q=e.querySelector('.q');if(q)q.classList.add('on')}
+}
+function markWord(j,ms,id){
+  const e=$('cap').querySelector(`.it[data-j="${j}"]`);if(!e)return;
+  const ws=e.querySelectorAll('.w');if(!ws.length)return;
+  const B=DATA.words[cfg.who+'/'+id]||[];
+  let b=-1;for(let i=0;i<B.length;i++)if(ms>=B[i][0]-40)b=i;
+  const idx=b<0?-1:(B.length>1?Math.round(b*(ws.length-1)/(B.length-1)):0);
+  ws.forEach((w,i)=>w.classList.toggle('on',i===idx));
+}
+
+/* ---------- audio ---------- */
+const au=new Audio();au.preload='auto';
+let unlocked=false,cancelPlay=null;
+function play(src,onTime,run){
+  return new Promise(res=>{
+    if(run!==runId)return res(0);
+    let done=false;const fin=()=>{if(done)return;done=true;const d=au.duration;au.ontimeupdate=null;au.onended=null;au.onerror=null;speaking=false;cancelPlay=null;res(isFinite(d)?d:0)};
+    cancelPlay=()=>{au.pause();fin()};
+    au.onended=fin;au.onerror=()=>setTimeout(fin,300);
+    au.ontimeupdate=()=>onTime&&onTime(au.currentTime*1000);
+    au.src=url(src);au.playbackRate=cfg.speed;try{au.preservesPitch=true}catch(e){}
+    speaking=!src.startsWith('audio/n/');
+    const p=au.play();if(p)p.catch(()=>setTimeout(fin,400));
+  });
+}
+const srcOf=it=>it.k==='t'?`audio/${cfg.who}/${it.id}.mp3`:`audio/q/${cfg.reciter}/${String(it.s).padStart(3,'0')}${String(it.a).padStart(3,'0')}.mp3`;
+function preload(i){const s=steps[i];if(!s)return;const l=s.items.map(srcOf);if(cfg.guide)l.push(`audio/n/${L}/${s.key}.mp3`);for(const p of l){const a=new Audio();a.preload='auto';a.src=url(p)}}
+
+/* ---------- player ---------- */
+let steps=[],idx=0,playing=false,runId=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function turn(on){$('turn').textContent=u('yourturn');$('turn').classList.toggle('on',on)}
+function celebrate(){
+  const b=$('stars');b.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${8+i*6.3}%;top:${55+(i%3)*12}%;animation-delay:${(i%5)*.12}s"></i>`).join('');
+  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2600);
+}
+async function runStep(i,run){
+  idx=i;renderStep(i);syncUI();preload(i+1);
+  const s=steps[i];
+  await Promise.all([cfg.guide?play(`audio/n/${L}/${s.key}.mp3`,null,run).then(()=>wait(200/cfg.speed)):null,s.motion?runMotion(s.motion,run):goPose(s.pose,run)]);
+  if(run!==runId)return;
+  G.showMarks=/^sujud[12]$/.test(s.key);
+  if(s.key==='end'||s.key==='w_end')celebrate();
+  if(!s.items.length){await wait(1200/cfg.speed);return}
+  for(let j=0;j<s.items.length;j++){
+    const it=s.items[j];markItem(j);
+    for(let k=0;k<it.rep;k++){
+      if(run!==runId)return;
+      if(it.pose)await goPose(it.pose,run);
+      const c=$('cap').querySelector(`.it[data-j="${j}"] [data-c]`);if(c)c.textContent=L==='ar'?`${AR(k+1)} / ${AR(it.rep)}`:`${k+1} / ${it.rep}`;
+      const d=await play(srcOf(it),ms=>{if(it.k==='t')markWord(j,ms,it.id)},run);
+      if(it.after)await goPose(it.after,run);
+      if(cfg.repeat&&it.rep<5&&run===runId){turn(true);await wait(Math.min(12000,d*1000/cfg.speed+700));turn(false)}
+      if(it.rep>1)await wait(120/cfg.speed);
+    }
+    await wait(260/cfg.speed);
+  }
+}
+async function runFrom(i){
+  const run=++runId;
+  for(let k=i;k<steps.length;k++){
+    await runStep(k,run);
+    if(run!==runId)return;
+    await wait(400/cfg.speed);
+    if(cfg.stepmode&&k<steps.length-1){playing=false;idx=k+1;renderStep(k+1);syncUI();return}
+  }
+  if(run===runId){playing=false;idx=steps.length-1;syncUI()}
+}
+function stop(){runId++;if(cancelPlay)cancelPlay();speaking=false;turn(false)}
+function start(i){playing=true;syncUI();if(!unlocked){unlocked=true;au.src=SILENT;const p=au.play();(p?p.catch(()=>{}):Promise.resolve()).then(()=>{if(playing)runFrom(i)})}else runFrom(i)}
+function jump(i){i=Math.max(0,Math.min(steps.length-1,i));stop();if(playing)start(i);else{idx=i;renderStep(i);syncUI();const r=++runId;goPose(steps[i].pose,r)}}
+
+/* ---------- UI ---------- */
+function syncUI(){
+  $('play').textContent=playing?u('pause'):(idx>0&&idx<steps.length-1?u('resume'):u('start'));
+  const s=steps[idx]||{},p=PR[cfg.pr],n=p.n,pn=(L==='ar'&&!p.wudu?'صلاة ':'')+p.name[L];
+  $('chip').textContent=s.r>=1&&s.r<=4?`${pn} · ${u('rak')} ${u('ord')[s.r-1]}`:pn+(s.r===9?' · '+u('closing'):'');
+  $('rk').innerHTML=Array.from({length:n},(_,i)=>`<i class="${s.r===9||s.r>i+1?'done':s.r===i+1?'on':''}"></i>`).join('');
+  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.i===idx));
+  const cur=document.querySelector('#steps button.on');
+  if(cur){const box=$('steps');box.scrollTo({left:cur.offsetLeft-box.clientWidth/2+cur.clientWidth/2,behavior:'smooth'})}
+  try{window.claude?.hot?.snapshot?.(()=>({idx}))}catch(e){}
+}
+function renderMap(){
+  let last=-1;
+  $('steps').innerHTML=steps.map((s,i)=>{
+    let d='';
+    if(s.r!==last){last=s.r;d=s.r>=1&&s.r<=4?`<span class="div">${esc(u('rak')+' '+u('ord')[s.r-1])}</span>`:s.r===9?`<span class="div">${esc(u('endMap'))}</span>`:''}
+    return d+`<button data-i="${i}" class="${s.tag==='rukn'?'r':''}">${esc(stepName(s))}</button>`;
+  }).join('');
+}
+function rebuild(keep){
+  stop();playing=false;
+  steps=build(cfg);idx=keep&&keep<steps.length?keep:0;
+  renderMap();renderStep(idx);syncUI();
+  if(keep==null||!idx){$('sec').textContent=u('welcome');$('cap').innerHTML=`<span class="empty">${esc(u('hello'))}</span>`;$('note').hidden=true;$('srcbox').hidden=true;$('tags').innerHTML=''}
+  snapPose(steps[idx].pose);
+}
+function renderPrayers(){
+  $('prayers').innerHTML=Object.entries(PR).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k===cfg.pr}"${p.wudu?' class="wu"':''}>${esc(p.name[L])}${p.n?`<small>${L==='ar'?AR(p.n):p.n}</small>`:''}</button>`).join('');
+}
+function renderTexts(){
+  const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $('sub').textContent=u('sub');
+  document.querySelectorAll('[data-u]').forEach(e=>e.textContent=u(e.dataset.u));
+  $('prev').textContent=L==='ar'?'→':'←';$('next').textContent=L==='ar'?'←':'→';
+  $('prev').setAttribute('aria-label',u('prev'));$('next').setAttribute('aria-label',u('next'));
+  const sp=$('speed').options;sp[0].text=u('slow');sp[1].text=u('normal');sp[2].text=u('fast');
+  const w=$('who').options;w[0].text=u('boy');w[1].text=u('girl');
+  $('reciter').innerHTML=['husary','basit','parhizgar'].map(k=>`<option value="${k}">${esc(u(k))}</option>`).join('');
+  for(const id of ['s1','s2'])$(id).innerHTML=Object.keys(SURAH).map(k=>`<option value="${k}">${esc(sname(k))} (${L==='ar'?AR(DATA.quran[k].length):DATA.quran[k].length} ${esc(u('ayat'))})</option>`).join('');
+  for(const o of $('qunut').options)o.text=u(o.value);
+  $('notes').innerHTML=U.notes[L].map(x=>`<li>${x}</li>`).join('');
+  $('hamref').textContent=L==='ar'?X.HAMMAD.ref:'al-Kafi 3/311-312, no. 8';
+  $('hamar').textContent=X.HAMMAD.ar;$('hamtr').textContent=L==='ar'?'':X.HAMMAD[L];
+  $('allsrc').innerHTML=Object.keys(X.SOURCES).map(srcLi).join('');
+  if(G.qtxt)G.qtxt.textContent=u('qibla');
+  $('scene').setAttribute('aria-label',u('srcTitle'));
+  applyForm();renderPrayers();
+}
+function applyForm(){
+  $('who').value=cfg.who;$('reciter').value=cfg.reciter;$('s1').value=cfg.s1;$('s2').value=cfg.s2;$('qunut').value=cfg.qunut;
+  for(const id of ['iqama','must','taqib','stepmode','guide','repeat'])$(id).checked=!!cfg[id];
+  $('showtl').checked=showTl();$('showmn').checked=showMn();$('speed').value=String(cfg.speed);
+}
+function setLang(l){
+  const keep=idx;stop();playing=false;L=cfg.lang=l;save();renderTexts();
+  renderMap();if(idx>0||keep>0){renderStep(idx)}else{$('sec').textContent=u('welcome');$('cap').innerHTML=`<span class="empty">${esc(u('hello'))}</span>`}
+  syncUI();
+}
+
+function boot(snap){
+  buildScene();renderTexts();
+  rebuild(snap&&snap.idx);
+  requestAnimationFrame(loop);
+  $('play').addEventListener('click',()=>{if(playing){stop();playing=false;syncUI()}else start(idx>=steps.length-1?0:idx)});
+  $('prev').addEventListener('click',()=>jump(idx-1));
+  $('next').addEventListener('click',()=>jump(idx+1));
+  $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+  $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)});
+  $('prayers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.pr=b.dataset.k;save();renderPrayers();setSky();rebuild()});
+  $('speed').addEventListener('change',e=>{cfg.speed=+e.target.value;save()});
+  for(const id of ['stepmode','guide','repeat'])$(id).addEventListener('change',e=>{cfg[id]=e.target.checked;save()});
+  for(const id of ['showtl','showmn'])$(id).addEventListener('change',e=>{cfg[id]=e.target.checked;save();if(idx>0||playing)renderStep(idx)});
+  for(const id of ['who','reciter','s1','s2','qunut'])$(id).addEventListener('change',e=>{cfg[id]=id[0]==='s'?+e.target.value:e.target.value;save();if(id==='who')buildChar();rebuild()});
+  for(const id of ['iqama','must','taqib'])$(id).addEventListener('change',e=>{cfg[id]=e.target.checked;save();rebuild()});
+  $('pkids').addEventListener('click',()=>{Object.assign(cfg,{must:false,iqama:false,taqib:false,s1:108,s2:112,qunut:'qunut_short'});save();applyForm();rebuild()});
+  $('pfull').addEventListener('click',()=>{Object.assign(cfg,{must:true,s1:97,s2:112,qunut:'qunut_mathur'});save();applyForm();rebuild()});
+  document.addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;const fw=L==='ar'?'ArrowLeft':'ArrowRight',bw=L==='ar'?'ArrowRight':'ArrowLeft';if(e.key===fw)jump(idx+1);else if(e.key===bw)jump(idx-1);else if(e.key===' '){e.preventDefault();$('play').click()}});
+  window.__dbg={setPose:n=>snapPose(n),marks:v=>{G.showMarks=v},RP,steps:()=>steps,cfg,setLang};
+}
+const h=window.claude?.hot;
+if(h&&h.ready)h.ready(boot);else boot(h?.data);
+}
+</script>
+<script>
+/* offline web app (iPad / iPhone / Android): cache everything once, then run without internet */
+(function(){
+  if(window.EMBED||!('serviceWorker' in navigator)||!/^https:$|^http:$/.test(location.protocol))return;
+  if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(){
+      navigator.serviceWorker.addEventListener('message',function(e){
+        var d=e.data||{},b=document.getElementById('offbadge');if(!b||d.t!=='cache')return;
+        var lang=document.documentElement.lang||'ar';
+        var T={ar:['جاري الحفظ للعمل بدون إنترنت','جاهز بدون إنترنت ✓'],de:['Wird für offline gespeichert','Offline bereit ✓'],en:['Saving for offline use','Ready offline ✓']}[lang]||[];
+        b.hidden=false;b.textContent=d.done?T[1]:T[0]+' '+Math.round(100*d.n/d.of)+'%';
+        if(d.done)setTimeout(function(){b.hidden=true},4000);
+      });
+      if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({t:'status'});
+    }).catch(function(){});
+  });
+})();
+</script>
+<div id="offbadge" hidden style="position:fixed;bottom:12px;inset-inline-start:12px;z-index:50;background:#2ec4b6;color:#121735;font-weight:700;padding:6px 12px;border-radius:999px;font-size:14px"></div>
+</body>
+</html>
